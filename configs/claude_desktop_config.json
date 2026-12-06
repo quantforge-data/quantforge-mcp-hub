@@ -1,0 +1,84 @@
+{
+  "mcpServers": {
+    "quantforge-doc-to-llm": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-dataset-etl": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-rss-digest": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-seo-llms-auditor": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-tech-sec-auditor": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-domain-dns": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-openfda-recalls": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://openfda-recall-snapshots.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-federal-register": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://federal-register-snapshots.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-quant-risk-calc": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://quant-arb-risk-calc-mcp.ryu-7f5.workers.dev/mcp"
+      ]
+    },
+    "quantforge-academic-papers": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp"
+      ]
+    }
+  }
+}

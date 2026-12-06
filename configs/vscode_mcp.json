@@ -1,0 +1,44 @@
+{
+  "servers": {
+    "quantforge-doc-to-llm": {
+      "type": "http",
+      "url": "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-dataset-etl": {
+      "type": "http",
+      "url": "https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-rss-digest": {
+      "type": "http",
+      "url": "https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-seo-llms-auditor": {
+      "type": "http",
+      "url": "https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-tech-sec-auditor": {
+      "type": "http",
+      "url": "https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-domain-dns": {
+      "type": "http",
+      "url": "https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-openfda-recalls": {
+      "type": "http",
+      "url": "https://openfda-recall-snapshots.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-federal-register": {
+      "type": "http",
+      "url": "https://federal-register-snapshots.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-quant-risk-calc": {
+      "type": "http",
+      "url": "https://quant-arb-risk-calc-mcp.ryu-7f5.workers.dev/mcp"
+    },
+    "quantforge-academic-papers": {
+      "type": "http",
+      "url": "https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp"
+    }
+  }
+}
