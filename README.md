@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/github_social_preview_1280x640.png" alt="QuantForge Data — 10 Free Remote MCP Servers & 15 Legally-Clean AI Feeds" width="100%" />
+</p>
+
 # QuantForge Data — 10 Free Remote MCP Servers & 15 Legally-Clean AI Data Feeds
 
 Zero-install, zero-auth (`🔓`) **Streamable HTTP MCP servers** running on Cloudflare Workers (1ms cold start, MCP protocol `2025-03-26`) paired with **Apify Store Actors** for scheduled batch runs, CSV/JSON/Parquet datasets, webhooks, and enterprise automation.
