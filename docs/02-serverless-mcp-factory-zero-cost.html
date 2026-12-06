@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shipping 16 Deterministic AI/MCP Tools Across 7 Tracks at $0/Month Edge Infra: Dual-Channel Cloudflare Workers + Apify Standby Architecture &amp; 6 Real Production Pitfalls — QuantForge Data</title>
+  <meta name="description" content="How we deployed 10 zero-auth Streamable HTTP MCP servers (Official MCP Registry 10/10, Glama A×7/B×3) and 15 Apify Store PPE Actors on Cloudflare Workers Free Tier ($0/mo) and the 6 real bugs we hit.">
+  <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/02-serverless-mcp-factory-zero-cost.html">
+  <style>
+:root{--bg:#0b1120;--card:#131c31;--bd:#24324d;--tx:#f1f5f9;--mt:#94a3b8;--ac:#38bdf8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
+a{color:var(--ac)}h1{font-size:1.9rem;line-height:1.25}h2{margin-top:32px;border-left:4px solid var(--ac);padding-left:10px}
+pre{background:#070b14;border:1px solid var(--bd);border-radius:10px;padding:14px;overflow-x:auto}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:#7dd3fc}
+blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;background:var(--card);border-radius:6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+.meta{color:var(--mt);font-size:.88rem}nav{margin-bottom:24px;font-size:.92rem}
+</style>
+</head>
+<body>
+  <main>
+    <nav><a href="./">← QuantForge Data Hub</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub Repo</a> · <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Live MCP Hub</a> · <a href="https://apify.com/quantforge_data" rel="noopener">Apify Store</a></nav>
+    <article>
+      <div class="meta">QuantForge Data Engineering · Tags: cloudflare, mcp, architecture, serverless</div>
+      <h1>Shipping 16 Deterministic AI/MCP Tools Across 7 Tracks at $0/Month Edge Infra: Dual-Channel Cloudflare Workers + Apify Standby Architecture &amp; 6 Real Production Pitfalls</h1>
+      <p>Over the last sprint, we built and shipped a portfolio of <strong>12 deterministic data and utility tools spanning 6 completely different categories</strong>—Quant/Trading math &amp; feeds, Document/RAG utilities, U.S. Federal Regulatory feeds (SEC Form D, OpenFDA, Federal Register), RSS/Atom aggregation, Technical SEO/<code>llms.txt</code> auditing, and Corporate Domain DNS/RDAP deliverability auditing—while keeping <strong>recurring cloud infrastructure cost at exactly $0.00/month</strong>.</p>
+<p>Rather than keeping our mistakes behind closed doors, this post lays out the exact <strong>Dual-Channel architecture</strong> (Cloudflare Workers Free Tier + Apify Store Actors) and <strong>6 real production traps</strong> we discovered only after pushing live traffic.</p>
+<ul>
+<li><strong>Public GitHub Content Hub (10 MCP Configs, Examples &amp; 4 BYOK n8n Templates)</strong>: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">https://github.com/quantforge-data/quantforge-mcp-hub</a></li>
+<li><strong>Live Web Hub (<code>/llms.txt</code> + all 10 zero-auth MCP URLs)</strong>: <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">https://quantforge-hub.ryu-7f5.workers.dev</a></li>
+<li><strong>Apify Creator Storefront (15 PPE Actors)</strong>: <a href="https://apify.com/quantforge_data" rel="noopener">https://apify.com/quantforge_data</a></li>
+</ul>
+<hr>
+<h2>1. The Dual-Channel Architecture ($0/Month Fixed Cost)</h2>
+<p>Early on, we noticed a sharp trade-off between two distribution channels:</p>
+<ul>
+<li><strong>Bare Cloudflare Workers</strong> give developers instant zero-friction access (<code>claude mcp add --transport http ...</code>, 1ms cold start, zero login, zero card), but have no built-in marketplace search, dataset storage, scheduling UI, or usage billing.</li>
+<li><strong>Apify Store</strong> provides built-in Actor search, Pay-Per-Event (PPE) monetization, <code>mcp.apify.com</code> integration, Schedules, Webhooks, and CSV/JSON/Parquet Datasets—but has a cold-start discovery problem (&quot;Publishing your Actor is not enough to bring users&quot;) and requires an account token to test.</li>
+</ul>
+<p>So we paired both channels from a <strong>single shared zero-dependency Web-Standards JS engine</strong> (<code>fetch</code>, <code>URL</code>, <code>crypto.subtle</code>):</p>
+<pre><code>Shared Zero-Dependency ESM Engine (Web Standards)
+   ├── Channel 1: Cloudflare Workers Free Tier ($0.00/mo)
+   │     ├── 7 Zero-Auth Streamable HTTP MCP Servers (protocol 2025-03-26)
+   │     ├── Edge Cron -&gt; Workers KV Snapshots (128 / 1,000 daily writes = 12.8%)
+   │     └── Unified Product Hub + /llms.txt + /sitemap.xml + /connectors
+   │
+   └── Channel 2: Apify Store Actors (256 MB Cap, LIMITED_PERMISSIONS)
+         ├── 11 Actors (Pay-Per-Event: $0.001 - $0.005 / record, FREE/BRONZE/SILVER/GOLD)
+         ├── Standby MCP + Scheduled Datasets + Webhooks + n8n templates
+         └── Thin Python/Node wrappers streaming prebuilt Edge KV JSONL snapshots</code></pre>
+<h3>Actual Free-Tier Budget Consumption (Measured Live)</h3>
+<ul>
+<li><strong>Cloudflare Workers</strong>: 100,000 req/day free tier, 10ms CPU, <code>$0</code> egress. Currently using <strong>9 core Workers + 1 Hub Worker</strong> well inside the 100-script limit.</li>
+<li><strong>Cloudflare Workers KV</strong>: 100,000 reads/day, 1,000 writes/day, 1 GB free tier. Our scheduled Cron snapshot producers consume <strong>128 / 1,000 daily writes (12.8%)</strong>:</li>
+<li><code>challenge-snapshots</code> (hourly Crypto Perp + hourly Polymarket + 6h SEC Form 4): <code>104</code> writes/day</li>
+<li><code>sec-form-d-snapshots</code> (<code>35 <em>/6 </em> <em> </em></code>): <code>8</code> writes/day</li>
+<li><code>openfda-recall-snapshots</code> (<code>40 <em>/6 </em> <em> </em></code>, 75 latest Drug/Food/Device recalls): <code>8</code> writes/day</li>
+<li><code>federal-register-snapshots</code> (<code>45 <em>/6 </em> <em> </em></code>, 60 latest rules/notices): <code>8</code> writes/day</li>
+</ul>
+<hr>
+<h2>2. Six Real Production Pitfalls We Hit (And How We Fixed Each)</h2>
+<h3>Pitfall 1: Bybit CloudFront HTTP 403 Geo-Block from Cloudflare Edge &amp; OKX 429s</h3>
+<p>When our hourly <code>crypto-perp-funding-arb</code> Cron ran inside Cloudflare&#x27;s edge network, Bybit&#x27;s CloudFront distribution returned: <code>HTTP 403: The Amazon CloudFront distribution is configured to block access from your country</code> (in 15ms), and shared edge IPs occasionally triggered HTTP 429 on OKX.</p>
+<p><strong>Fix — Graceful Venue Degradation</strong>: Never fail a multi-venue snapshot job because one venue blocks an edge PoP. Our snapshot producer isolates each venue&#x27;s fetch, records explicit <code>live_venues: [&quot;hyperliquid&quot;, &quot;okx&quot;]</code> and <code>degraded_venues: [&quot;bybit&quot;]</code> with per-venue <code>http_status</code> and <code>error</code> fields in <code>summary.json</code>, and continues publishing cross-venue spreads (in our 2026-12-06 empirical probe: Hyperliquid <code>179</code> contracts + OKX <code>544</code> contracts yielded <code>145</code> cross-venue matched symbols with zero downtime).</p>
+<h3>Pitfall 2: Cross-Venue Ticker Collisions (<code>PURR</code> 114x Price Mismatch)</h3>
+<p>Naive cross-exchange perpetual arbitrage code joins contracts by canonical symbol string (<code>BTC</code>, <code>ETH</code>, <code>SOL</code>). On live data, we caught two completely different underlying assets sharing the ticker <strong><code>PURR</code></strong>, with a <strong>114x mark-price discrepancy</strong> between venues. Without a guard, that produces absurd bogus basis and carry signals.</p>
+<p><strong>Fix — Mark-Price Ratio Sanity Guard</strong>: Every cross-venue match now enforces <code>0.80 &lt;= venueA_mark / venueB_mark &lt;= 1.25</code>. Out-of-range pairs are rejected and counted transparently in <code>price_mismatch_rejections_count</code> (1 rejection logged on our live snapshot).</p>
+<h3>Pitfall 3: Polymarket <code>negRiskAugmented: true</code> Fake Underrounds (and Kalshi ToS Sec 3.1)</h3>
+<p>When scanning multi-outcome NegRisk prediction markets for sum-of-probabilities <code>&lt; 1.0</code> (underrounds), we found that Polymarket events flagged <code>negRiskAugmented: true</code> include an inactive placeholder <code>&quot;Other&quot;</code> bucket. Summing the visible active outcomes makes <code>price_sum &lt; 1.0</code> even though no riskless arbitrage exists.</p>
+<p><strong>Fix</strong>: We compute an explicit <code>is_complete_outcome_set</code> boolean on every multi-outcome basket and expose <code>exclude_augmented: true</code> as a first-class filter (empirical snapshot: 40 active events → 1,401 records, 14 multi-outcome baskets, 6 underrounds, 963 two-sided books). We also explicitly exclude Kalshi (<code>kalshi_excluded: true</code>) after reviewing Kalshi Developer Agreement Sec 3.1, which prohibits caching, aggregation, redistribution, and AI training.</p>
+<h3>Pitfall 4: Apify Dataset Schema Strictness × <code>finally { await Actor.exit(); }</code> Silent Data Loss</h3>
+<p>This was the nastiest debugging lesson of the sprint. On <code>rss-atom-ai-digest-reader</code>, our initial <code>dataset_schema.json</code> declared <code>&quot;podcast_duration&quot;: { &quot;type&quot;: &quot;string&quot; }</code>. When a regular blog RSS item had <code>podcast_duration: null</code>, Apify&#x27;s Dataset API threw HTTP 400 <code>schema-validation-error</code>.</p>
+<p>Because our Actor used:</p>
+<pre><code>try {
+  // ... Actor.pushData(items) throws 400
+} finally {
+  await Actor.exit(); // &lt;-- SWALLOWED THE EXCEPTION!
+}</code></pre>
+<p>Apify reported the run as <strong><code>SUCCEEDED (exitCode 0)</code> with an empty <code>[]</code> dataset</strong>!</p>
+<p><strong>Fix</strong>: 1. Declare all nullable properties in <code>dataset_schema.json</code> as JSON Schema union types (<code>[&quot;string&quot;, &quot;null&quot;]</code>, <code>[&quot;integer&quot;, &quot;null&quot;]</code>). 2. Replace <code>finally { await Actor.exit(); }</code> with explicit <code>try { ... await Actor.exit(); } catch (err) { await Actor.fail(err.message); }</code>. 3. Never trust exit code <code>0</code> alone—always run <code>apify-cli call --output-dataset</code> and assert non-empty records after every push.</p>
+<h3>Pitfall 5: Hidden <code>4096 MB</code> Default Memory Cap &amp; Pre-PPE <code>Actor.charge()</code> Truncation</h3>
+<p>Two Apify-specific traps we caught via direct <code>GET /v2/acts/{slug}</code> audits:</p>
+<ul>
+<li>Even if <code>actor.json</code> specifies <code>minMemoryMbytes: 128</code> and <code>maxMemoryMbytes: 512</code>, Apify&#x27;s API still defaults <code>defaultRunOptions.memoryMbytes</code> to <strong><code>4096</code> MB</strong> and <code>actorStandby.memoryMbytes</code> to <strong><code>1024</code> MB</strong>. Under Apify&#x27;s PPE profit formula (<code>profit = 0.8 * revenue - platform costs</code>), running a lightweight JSON filter Actor at 4 GB burns <strong>8x–16x</strong> more platform compute than necessary. Pinning both <code>defaultRunOptions</code> and <code>actorStandby</code> to <strong><code>256 MB</code></strong> plus <code>apify-actor-start: $0.00005</code> fixed the unit economics cleanly.</li>
+<li>Before monetization is turned on for an Actor, calling <code>Actor.charge()</code> doesn&#x27;t throw—it silently returns <code>charged_count=0, event_charge_limit_reached=False</code>. If you slice your output array by <code>charged_count</code>, you return zero items! Checking <code>Actor.get_charging_manager().get_pricing_info().is_pay_per_event</code> first prevents accidental truncation.</li>
+</ul>
+<h3>Pitfall 6: Apify&#x27;s 5-Actors/24h Publication Cap &amp; Official MCP Registry Org Bug <code>#1468</code></h3>
+<p>When rolling out Wave 3 (6 new Actors in one day), pushing the 6th public listing returned <code>HTTP 400 daily-publication-limit-exceeded</code> (5 public Actors / 24h cap). Because every utility already shipped Dual-Channel, <strong>5 of those 6 Wave 3 tools went live immediately on Day 0 as zero-auth Cloudflare Workers MCP servers</strong>, while the Apify builds stay pre-verified (<code>256 MB</code>, <code>LIMITED_PERMISSIONS</code>) in queue for the 24h window reset.</p>
+<p>Similarly, when preparing Official MCP Registry manifests (<code>description &lt;= 100</code> chars), we confirmed a documented upstream bug (<code>modelcontextprotocol/registry#1468</code>): interactive <code>mcp-publisher login github</code> cannot publish to GitHub Organization namespaces—only personal namespaces (<code>io.github.&lt;user&gt;/*</code>) work via device flow unless you use a <code>read:org</code> PAT or GitHub Actions OIDC.</p>
+<hr>
+<h2>3. Try All 10 Live Zero-Auth MCP Servers Right Now</h2>
+<p>No API key, no <code>npm install</code>, no Docker:</p>
+<pre><code>claude mcp add --transport http doc-to-llm https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http tech-sec-auditor https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http openfda-recalls https://openfda-recall-snapshots.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http federal-register https://federal-register-snapshots.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http quant-risk-calc https://quant-arb-risk-calc-mcp.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http academic-papers https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp</code></pre>
+<p>Full catalog, <code>curl</code>/Python/Node examples, and 4 BYOK n8n workflow templates: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">https://github.com/quantforge-data/quantforge-mcp-hub</a> (and Web Hub: <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">https://quantforge-hub.ryu-7f5.workers.dev</a>). If you&#x27;ve hit other Cloudflare Workers or Apify Standby MCP edge cases in production, I&#x27;d love to compare notes in the comments.</p>
+    </article>
+  </main>
+</body>
+</html>

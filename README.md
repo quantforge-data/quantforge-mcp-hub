@@ -110,6 +110,10 @@ All 15 Apify Actors run with `LIMITED_PERMISSIONS` and `256 MB` default/Standby 
 - **Python 3**: [`examples/python/run_apify_and_mcp.py`](./examples/python/run_apify_and_mcp.py) — Stdlib-only MCP client across all 7 tracks (10 endpoints) + optional Apify Store batch runs using `os.environ["APIFY_TOKEN"]`.
 - **Node.js 18+ ESM**: [`examples/node/call_mcp_tools.mjs`](./examples/node/call_mcp_tools.mjs) — Zero-dependency MCP `initialize` → `tools/list` → `tools/call` walkthrough across all 10 remote servers + optional Apify REST example.
 - **n8n Creator Hub Templates**: [`n8n-templates/`](./n8n-templates/README.md) — 4 BYOK, error-handled n8n workflow JSONs with canvas Sticky Notes and exact cost-per-1,000 breakdowns, ready to import.
+- **Engineering Articles & Live Blog** ([GitHub Pages](https://quantforge-data.github.io/quantforge-mcp-hub/) · [RSS Feed](https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml)):
+  - [`01-zero-scraping-rag-doc-to-llm-mcp.md`](./articles/01-zero-scraping-rag-doc-to-llm-mcp.md) — Zero-Scraping RAG Preprocessing, Table JSON, Semantic Chunking & Luhn PII Redaction
+  - [`02-serverless-mcp-factory-zero-cost.md`](./articles/02-serverless-mcp-factory-zero-cost.md) — Shipping 16 Deterministic AI/MCP Tools Across 7 Tracks at $0/mo Edge Infra & 6 Production Pitfalls
+  - [`03-ai-readiness-llms-txt-domain-deliverability.md`](./articles/03-ai-readiness-llms-txt-domain-deliverability.md) — Auditing `/llms.txt`, AI Crawler `robots.txt` & SPF/DMARC/RDAP Deliverability via Free Remote MCP
 
 ---
 

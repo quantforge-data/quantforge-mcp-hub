@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditing /llms.txt, AI Crawler robots.txt Policies, and SPF/DMARC/RDAP Deliverability Directly from Claude Code &amp; Cursor via Free Remote MCP — QuantForge Data</title>
+  <meta name="description" content="A practical engineering guide to checking Technical SEO, GPTBot/ClaudeBot/PerplexityBot access, /llms.txt readiness, and corporate domain DNS/SPF/DMARC/RDAP hygiene from your AI coding agent or CI pipeline.">
+  <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/03-ai-readiness-llms-txt-domain-deliverability.html">
+  <style>
+:root{--bg:#0b1120;--card:#131c31;--bd:#24324d;--tx:#f1f5f9;--mt:#94a3b8;--ac:#38bdf8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
+a{color:var(--ac)}h1{font-size:1.9rem;line-height:1.25}h2{margin-top:32px;border-left:4px solid var(--ac);padding-left:10px}
+pre{background:#070b14;border:1px solid var(--bd);border-radius:10px;padding:14px;overflow-x:auto}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:#7dd3fc}
+blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;background:var(--card);border-radius:6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+.meta{color:var(--mt);font-size:.88rem}nav{margin-bottom:24px;font-size:.92rem}
+</style>
+</head>
+<body>
+  <main>
+    <nav><a href="./">← QuantForge Data Hub</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub Repo</a> · <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Live MCP Hub</a> · <a href="https://apify.com/quantforge_data" rel="noopener">Apify Store</a></nav>
+    <article>
+      <div class="meta">QuantForge Data Engineering · Tags: seo, security, mcp, webdev</div>
+      <h1>Auditing /llms.txt, AI Crawler robots.txt Policies, and SPF/DMARC/RDAP Deliverability Directly from Claude Code &amp; Cursor via Free Remote MCP</h1>
+      <p>Two recurring pre-launch checks slip through the cracks on almost every engineering team: 1. <strong>Is our site actually readable by modern search and AI discovery crawlers?</strong> (Valid canonical tags, Schema.org JSON-LD, security headers, <code>sitemap.xml</code>, RFC 9309 <code>robots.txt</code> policies for <code>GPTBot</code>/<code>ClaudeBot</code>/<code>PerplexityBot</code>/<code>OAI-SearchBot</code>/<code>Google-Extended</code>, and a structured <code>/llms.txt</code>.) 2. <strong>Is our corporate domain—or a B2B signup domain—properly configured for email deliverability and anti-spoofing?</strong> (Valid MX, SPF within the RFC 7208 10-lookup limit, DMARC <code>p=quarantine</code>/<code>p=reject</code> with <code>rua</code>, BIMI, DNSSEC, registrar transfer lock, RDAP expiry window, and disposable/burner domain detection.)</p>
+<p>We deployed both auditors as <strong>stateless, zero-auth Streamable HTTP MCP + REST services on Cloudflare Workers</strong> so you can run them directly inside Claude Code, Cursor, VS Code, CI pipelines, or n8n—without signing up for anything.</p>
+<ul>
+<li><strong>Website SEO, Sitemap, Robots &amp; <code>llms.txt</code> Auditor</strong>: <code>https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp</code></li>
+<li><strong>Corporate Domain DNS, RDAP, SPF, DMARC &amp; Deliverability Auditor</strong>: <code>https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp</code></li>
+<li><strong>Web Tech Stack &amp; OWASP Security Headers Auditor</strong>: <code>https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp</code></li>
+<li><strong>Public GitHub Content Hub (Configs &amp; n8n Templates)</strong>: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">https://github.com/quantforge-data/quantforge-mcp-hub</a></li>
+<li><strong>Live Hub</strong>: <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">https://quantforge-hub.ryu-7f5.workers.dev</a></li>
+</ul>
+<hr>
+<h2>1. Connect Both Auditors to Claude Code in 2 Commands</h2>
+<pre><code>claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp</code></pre>
+<p>Once connected, you can prompt Claude Code directly:</p>
+<blockquote><em>&quot;Audit <code>https://quantforge-hub.ryu-7f5.workers.dev</code> for technical SEO, AI crawler rules, and <code>/llms.txt</code>, then check <code>cloudflare.com</code> and <code>stripe.com</code> for SPF/DMARC/RDAP security posture.&quot;</em></blockquote>
+<hr>
+<h2>2. Under the Hood: Website Technical SEO &amp; AI-Readiness Scoring (0–100)</h2>
+<p><code>audit_website_seo_and_ai_readiness</code> (also available at <code>POST /v1/audit</code> for up to 10 public URLs) enforces strict SSRF blocking (rejecting loopback, RFC 1918 private ranges, CGNAT, numeric IP literals, and <code>169.254.169.254</code> across every redirect hop) and computes two separate deterministic scores:</p>
+<h3><code>seo_score</code> (0–100)</h3>
+<ul>
+<li>HTTP <code>200</code> status (<code>15</code> pts)</li>
+<li><code>&lt;title&gt;</code> present &amp; <code>15–65</code> chars (<code>15</code> pts)</li>
+<li><code>&lt;meta name=&quot;description&quot;&gt;</code> present &amp; <code>50–160</code> chars (<code>15</code> pts)</li>
+<li><code>&lt;link rel=&quot;canonical&quot;&gt;</code> (<code>10</code> pts)</li>
+<li>Exactly one <code>&lt;h1&gt;</code> (<code>7</code> pts) + at least one <code>&lt;h2&gt;</code> (<code>3</code> pts)</li>
+<li>Complete OpenGraph tags (<code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>og:url</code>/<code>og:type</code>) (<code>7</code> pts) + <code>twitter:card</code> (<code>3</code> pts)</li>
+<li>Valid Schema.org JSON-LD (<code>10</code> pts)</li>
+<li>Valid <code>/robots.txt</code> (<code>5</code> pts; <code>-15</code> penalty if meta robots declares <code>noindex</code>)</li>
+<li>Valid XML <code>/sitemap.xml</code> (<code>urlset</code> or <code>sitemapindex</code>) (<code>5</code> pts)</li>
+<li>HTTP security headers (<code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>) (up to <code>5</code> pts)</li>
+</ul>
+<h3><code>ai_readiness_score</code> (0–100)</h3>
+<ul>
+<li>Core metadata (<code>title</code> <code>5</code> + <code>meta description</code> <code>5</code> + <code>canonical</code> &amp; single <code>h1</code> <code>5</code>)</li>
+<li>Schema.org JSON-LD (<code>15</code> pts)</li>
+<li>RFC 9309 <code>/robots.txt</code> policy check across 5 major AI crawlers: <strong><code>GPTBot</code></strong>, <strong><code>OAI-SearchBot</code></strong>, <strong><code>ClaudeBot</code></strong>, <strong><code>PerplexityBot</code></strong>, <strong><code>Google-Extended</code></strong> (<code>5</code> pts each if explicitly <code>allowed</code>, <code>3</code> pts if <code>unspecified</code>, <code>0</code> + issue flag if <code>disallowed</code>)</li>
+<li>Valid <code>/sitemap.xml</code> (<code>10</code> pts)</li>
+<li><code>/llms.txt</code> per <a href="https://llmstxt.org/" rel="noopener">llmstxt.org</a>: present (<code>20</code> pts) + Markdown headings (<code>8</code> pts) + <code>&gt;= 2</code> documentation links (<code>7</code> pts)</li>
+</ul>
+<h3>Live Example (Dogfooding Our Own Hub)</h3>
+<pre><code>curl -sS -X POST &quot;https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/v1/audit&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;url&quot;: &quot;https://quantforge-hub.ryu-7f5.workers.dev&quot;,
+    &quot;check_sitemap&quot;: true,
+    &quot;check_llms_txt&quot;: true
+  }&#x27;</code></pre>
+<p>Sample response structure:</p>
+<pre><code>{
+  &quot;ok&quot;: true,
+  &quot;data&quot;: {
+    &quot;audited_count&quot;: 1,
+    &quot;pii_excluded&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;url&quot;: &quot;https://quantforge-hub.ryu-7f5.workers.dev/&quot;,
+        &quot;http_status&quot;: 200,
+        &quot;open_graph_complete&quot;: true,
+        &quot;twitter_card&quot;: &quot;summary_large_image&quot;,
+        &quot;json_ld_types&quot;: [&quot;WebSite&quot;, &quot;ItemList&quot;],
+        &quot;robots_txt_present&quot;: true,
+        &quot;ai_crawlers_policy&quot;: {
+          &quot;GPTBot&quot;: &quot;allowed&quot;,
+          &quot;OAI-SearchBot&quot;: &quot;allowed&quot;,
+          &quot;ClaudeBot&quot;: &quot;allowed&quot;,
+          &quot;PerplexityBot&quot;: &quot;allowed&quot;,
+          &quot;Google-Extended&quot;: &quot;allowed&quot;
+        },
+        &quot;llms_txt_present&quot;: true,
+        &quot;sitemap_found&quot;: true,
+        &quot;sitemap_type&quot;: &quot;urlset&quot;,
+        &quot;seo_score&quot;: 100,
+        &quot;ai_readiness_score&quot;: 100,
+        &quot;issues&quot;: [],
+        &quot;pii_excluded&quot;: true
+      }
+    ]
+  }
+}</code></pre>
+<hr>
+<h2>3. Under the Hood: Corporate Domain DNS, RDAP, SPF, DMARC &amp; Deliverability Auditor</h2>
+<p><code>audit_domain_dns_rdap_deliverability</code> (single) and <code>audit_domains_batch</code> (up to 50 domains in parallel) query <strong>Google Public DNS DoH JSON (<code>https://dns.google/resolve</code>)</strong> and <strong>RFC 7483 RDAP (<code>https://rdap.org/domain/&lt;apex&gt;</code>)</strong>.</p>
+<blockquote><strong>Engineering Note on DoH Reliability</strong>: During cross-platform testing on Windows, Linux, and Cloudflare Workers, we observed Windows Python <code>urllib.request</code> hitting <code>CERTIFICATE_VERIFY_FAILED</code> on <code>cloudflare-dns.com/dns-query</code>, whereas <code>dns.google/resolve</code> and <code>rdap.org</code> resolved cleanly with HTTP 200 across all runtimes.</blockquote>
+<h3>What It Evaluates (Strictly PII-Free)</h3>
+<ul>
+<li><strong>Email Auth</strong>: MX provider classification, RFC 7505 Null MX detection, RFC 7208 SPF policy (<code>hardfail</code> <code>-all</code>, <code>softfail</code> <code>~all</code>, <code>neutral</code>, permissive <code>+all</code>) + <strong>10-DNS-lookup limit check</strong> + duplicate SPF record detection, RFC 7489 DMARC (<code>p=reject</code>/<code>quarantine</code>/<code>none</code>, <code>pct</code>, <code>rua</code>, apex inheritance for subdomains), and BIMI (<code>default._bimi.&lt;domain&gt;</code>).</li>
+<li><strong>Domain Hygiene &amp; Fraud Signals</strong>: RDAP registration age (<code>domain_age_days</code>), expiry countdown (<code>days_until_expiry</code>), <code>clientTransferProhibited</code> lock, <code>dnssec_signed</code>, free consumer webmail detection, and a curated list of 95+ disposable/burner domains.</li>
+<li><strong>Fail-Closed Privacy (<code>pii_excluded: true</code>)</strong>: Bare domains or URLs only (email addresses containing <code>@</code> are rejected with HTTP 400). All RDAP <code>entities</code> and <code>vcardArray</code> registrant blocks are stripped before serialization, followed by a fail-closed email regex guard on the final JSON response.</li>
+</ul>
+<h3>Live Example (<code>POST /v1/audit-domain</code>)</h3>
+<pre><code>curl -sS -X POST &quot;https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/v1/audit-domain&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;domain&quot;: &quot;cloudflare.com&quot;,
+    &quot;include_rdap&quot;: true,
+    &quot;include_bimi&quot;: true
+  }&#x27;</code></pre>
+<p>Key output fields:</p>
+<ul>
+<li><code>deliverability_score</code> (<code>0..100</code>), <code>security_score</code> (<code>0..100</code>), <code>risk_level</code> (<code>low</code> | <code>medium</code> | <code>high</code> | <code>critical</code>)</li>
+<li><code>mail_provider</code>, <code>mx_records</code>, <code>spf</code>, <code>dmarc</code>, <code>bimi_present</code></li>
+<li><code>is_free_email_provider</code>, <code>is_disposable_domain</code>, <code>rdap</code> (<code>domain_age_days</code>, <code>days_until_expiry</code>, <code>dnssec_signed</code>, <code>status_flags</code>)</li>
+<li><code>recommendations</code> (deterministic remediation steps)</li>
+</ul>
+<hr>
+<h2>4. Automating Weekly Regression Checks (CI / n8n / Apify Batch)</h2>
+<ul>
+<li><strong>Weekly n8n Workflow</strong>: We published a ready-to-import BYOK n8n template that audits both your domains (<code>/v1/audit-batch</code>) and key landing URLs (<code>/v1/audit</code>) in parallel every week and posts a Slack alert whenever <code>deliverability_score</code>, <code>security_score</code>, <code>seo_score</code>, or <code>ai_readiness_score</code> drops below threshold—or when RDAP shows a domain expiring in <code>&lt; 30</code> days.</li>
+<li><strong>Large Batches &amp; Datasets</strong>: For agency lists or CRM backfills (hundreds to thousands of domains/sites with CSV/JSON export and schedules), both tools also run as <code>256 MB</code> Apify Store Actors (<code>quantforge_data/domain-dns-rdap-deliverability-auditor</code> at <code>$2.00 / 1,000 domains</code> and <code>quantforge_data/website-seo-llms-sitemap-auditor</code> at <code>$5.00 / 1,000 site audits</code>).</li>
+</ul>
+<p>Try running the <code>curl</code> commands above against your own production domain and homepage—curious what <code>seo_score</code> / <code>ai_readiness_score</code> / <code>deliverability_score</code> surprises show up!</p>
+    </article>
+  </main>
+</body>
+</html>
