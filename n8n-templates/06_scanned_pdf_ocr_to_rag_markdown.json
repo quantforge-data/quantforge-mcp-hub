@@ -1,0 +1,182 @@
+{
+  "name": "QuantForge 06: Scanned PDF + Auto Tesseract OCR to RAG Markdown (Apify PPE + Error Branch)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Apify API Token**: Set `APIFY_TOKEN` in n8n Environment Variables (Apify Free plan includes `$5/mo` credits = up to 1,000 scanned PDF pages free).\n2. **Automatic Scanned OCR**: Calls `quantforge_data~pdf-to-llm-markdown-extractor` with `ocr_mode: \"auto\"` (PyMuPDF + local Tesseract OCR on image-only pages `< 30` chars) and built-in email/Luhn PII redaction.\n3. **BYOK Webhook / Vector DB**: Set `RAG_INGEST_WEBHOOK_URL` and optional `ERROR_WEBHOOK_URL`.",
+        "height": 270,
+        "width": 440,
+        "color": 4
+      },
+      "id": "note-setup-06",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Estimated Cost per 1,000 Pages\n- **Apify Actor (`quantforge_data/pdf-to-llm-markdown-extractor`)**: **$0.005 / extracted page** (`$5.00 / 1,000 pages` FREE tier; down to `$4.00 / 1,000 pages` on GOLD–DIAMOND) + `$0.00005` start.\n- **Zero OCR Key Required**: Tesseract OCR runs inside the container with zero external Vision API surcharges.\n- **RAG Ready**: Outputs `<!-- Page N -->` markers, `headings` outline, token estimates, and per-page `sha256` dedupe hashes.",
+        "height": 270,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-cost-06",
+      "name": "Sticky Note — Cost & Scaling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 20]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quantforge-pdf-ocr-rag",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "trigger-webhook-06",
+      "name": "Webhook Trigger (Submit pdf_urls)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/quantforge_data~pdf-to-llm-markdown-extractor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pdf_urls: $json.body?.pdf_urls || [], max_pages: 50, ocr_mode: 'auto', ocr_dpi: 180, strip_emails: true, redact_pii: true }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-pdf-06",
+      "name": "Extract PDF + OCR Markdown (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "continueOnFail": true,
+      "position": [440, 380]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ok-06",
+              "leftValue": "={{ $json.extracted_pages }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-ok-06",
+      "name": "Check Pages Extracted > 0",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RAG_INGEST_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: $json.source, title: $json.title, extracted_pages: $json.extracted_pages, markdown: $json.markdown, headings: $json.headings, stats: $json.stats }) }}",
+        "options": {}
+      },
+      "id": "http-deliver-06",
+      "name": "Push Clean Markdown to RAG Pipeline (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow: 'QuantForge 06 PDF OCR RAG', error: $json.error || 'Zero pages extracted' }) }}",
+        "options": {}
+      },
+      "id": "http-error-06",
+      "name": "Send Error Alert (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 480]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Submit pdf_urls)": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF + OCR Markdown (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF + OCR Markdown (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Check Pages Extracted > 0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Pages Extracted > 0": {
+      "main": [
+        [
+          {
+            "node": "Push Clean Markdown to RAG Pipeline (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Error Alert (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

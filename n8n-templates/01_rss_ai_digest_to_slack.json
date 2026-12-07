@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup & BYOK Credentials\n1. **Zero-Key Data Source**: Uses the free zero-auth QuantForge Cloudflare Workers endpoint (`POST /v1/parse-feeds`) to merge & deduplicate up to 10 RSS/Atom/Podcast feeds into PII-free Markdown.\n2. **BYOK LLM Key**: Set `OPENAI_API_KEY` in n8n Environment Variables (or switch the LLM HTTP node to your n8n OpenAI/Anthropic credential).\n3. **BYOK Slack / Webhook**: Set `SLACK_WEBHOOK_URL` (and optionally `ERROR_WEBHOOK_URL`) in n8n Environment Variables.\n4. **Customize Feeds**: Edit `feed_urls`, `keyword`, `max_age_hours`, and `limit` in **Configure Feed Watchlist**.",
+        "content": "## Setup & BYOK Credentials\n1. **Zero-Key Sandbox Source**: Uses the free zero-auth QuantForge Cloudflare Workers endpoint (`POST /v1/parse-feeds`, free sandbox: 1 feed / up to 10 items per call). For multi-feed scheduled batches (up to 10 feeds / 500 items), point the HTTP node to Apify Store Actor `quantforge_data/rss-atom-ai-digest-reader` (`$1.50 / 1,000 items`).\n2. **BYOK LLM Key**: Set `OPENAI_API_KEY` in n8n Environment Variables (or switch the LLM HTTP node to your n8n OpenAI/Anthropic credential).\n3. **BYOK Slack / Webhook**: Set `SLACK_WEBHOOK_URL` (and optionally `ERROR_WEBHOOK_URL`) in n8n Environment Variables.\n4. **Customize Feeds**: Edit `feed_urls`, `keyword`, `max_age_hours`, and `limit` in **Configure Feed Watchlist**.",
         "height": 290,
         "width": 420,
         "color": 4
@@ -16,7 +16,7 @@
     },
     {
       "parameters": {
-        "content": "## Estimated Cost per 1,000 Items\n- **QuantForge Edge API (`/v1/parse-feeds` or `/mcp`)**: **$0.00 / 1,000 items** (free tier, up to 10 feeds/call).\n- **Apify Store Batch Upgrade (`quantforge_data/rss-atom-ai-digest-reader`)**: **$1.00 / 1,000 items** FREE tier (`$0.001`/item; BRONZE `$0.95`, SILVER `$0.85`, GOLD `$0.80` + `$0.00005` actor start). Ideal for scheduled datasets & 100+ feed pipelines.\n- **BYOK LLM Summarization (`gpt-4o-mini` class)**: ~$0.05–$0.20 per 1,000 summarized items depending on prompt length.\n- **PII Guarantee**: Author emails & `mailto:` URIs are stripped at the parser layer (`pii_excluded: true`).",
+        "content": "## Estimated Cost per 1,000 Items\n- **QuantForge Edge Sandbox (`/v1/parse-feeds` or `/mcp`)**: **$0.00** (1 feed / up to 10 items per request).\n- **Apify Store Batch Upgrade (`quantforge_data/rss-atom-ai-digest-reader`)**: **$1.50 / 1,000 items** FREE tier (`$0.0015`/item; BRONZE -5%, SILVER -15%, GOLD–DIAMOND -20% + `$0.00005` actor start). Ideal for scheduled datasets & multi-feed pipelines.\n- **BYOK LLM Summarization (`gpt-4o-mini` class)**: ~$0.05–$0.20 per 1,000 summarized items depending on prompt length.\n- **PII Guarantee**: Author emails & `mailto:` URIs are stripped at the parser layer (`pii_excluded: true`).",
         "height": 290,
         "width": 440,
         "color": 6
@@ -64,7 +64,7 @@
             {
               "id": "cfg-feeds",
               "name": "feed_urls",
-              "value": "={{ ['https://blog.cloudflare.com/rss/', 'https://hnrss.org/frontpage'] }}",
+              "value": "={{ ['https://blog.cloudflare.com/rss/'] }}",
               "type": "array"
             },
             {
@@ -76,7 +76,7 @@
             {
               "id": "cfg-limit",
               "name": "limit",
-              "value": 12,
+              "value": 10,
               "type": "number"
             },
             {

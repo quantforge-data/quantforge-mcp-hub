@@ -1,0 +1,182 @@
+{
+  "name": "QuantForge 07: Batch Image WebP Compression & GPS EXIF PII Stripper (Apify PPE + Error Branch)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Apify API Token**: Set `APIFY_TOKEN` in n8n Environment Variables (Apify Free plan `$5/mo` covers up to 1,250 optimized images free).\n2. **Privacy-First Pixel Rebuild**: Calls `quantforge_data~image-webp-resize-exif-optimizer` on up to 50 image URLs/batch — resizes via LANCZOS, converts to WebP, audits GPS/camera EXIF flags without echoing PII, and rebuilds clean pixels.\n3. **BYOK Webhook / CMS**: Set `CMS_WEBHOOK_URL` and optional `ERROR_WEBHOOK_URL`.",
+        "height": 270,
+        "width": 440,
+        "color": 4
+      },
+      "id": "note-setup-07",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Estimated Cost per 1,000 Images\n- **Apify Actor (`quantforge_data/image-webp-resize-exif-optimizer`)**: **Flat $0.004 / image** (`$4.00 / 1,000 images` FREE tier; down to `$3.20 / 1,000 images` on GOLD–DIAMOND) + `$0.00005` start.\n- **No Size-Tier Pricing Traps**: Same flat price regardless of source resolution up to 15 MB / 25 MP.\n- **Zero Charge on Failure**: Broken URLs or non-image inputs are skipped and never charged.",
+        "height": 270,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-cost-07",
+      "name": "Sticky Note — Cost & Scaling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 20]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quantforge-image-webp-batch",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "trigger-webhook-07",
+      "name": "Webhook Trigger (Submit images array)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/quantforge_data~image-webp-resize-exif-optimizer/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ images: $json.body?.images || [], output_format: 'webp', quality: 82, max_width: 1280, strip_exif: true, return_base64: true }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-img-07",
+      "name": "Optimize & Strip EXIF Batch (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "continueOnFail": true,
+      "position": [440, 380]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ok-07",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-ok-07",
+      "name": "Check Image Optimized OK",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CMS_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source_label: $json.source_label, output_format: $json.output_format, savings_pct: $json.savings_pct, exif_stripped: $json.exif_stripped, had_gps_exif: $json.had_gps_exif, sha256: $json.sha256, output_base64: $json.output_base64 }) }}",
+        "options": {}
+      },
+      "id": "http-deliver-07",
+      "name": "Push Clean WebP to CMS (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow: 'QuantForge 07 Image WebP Batch', error: $json.error || 'Image optimization failed' }) }}",
+        "options": {}
+      },
+      "id": "http-error-07",
+      "name": "Send Error Alert (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 480]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Submit images array)": {
+      "main": [
+        [
+          {
+            "node": "Optimize & Strip EXIF Batch (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Optimize & Strip EXIF Batch (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Check Image Optimized OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Image Optimized OK": {
+      "main": [
+        [
+          {
+            "node": "Push Clean WebP to CMS (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Error Alert (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "name": "QuantForge 05: FFmpeg Cloud Video-to-MP3 Audio & Thumbnail Pipeline (Apify PPE + Error Branch)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Apify API Token**: Set `APIFY_TOKEN` in n8n Environment Variables (Apify Free plan includes `$5/mo` in platform credits — enough for ~100 FFmpeg cloud operations free).\n2. **No Local FFmpeg Needed**: Calls `quantforge_data~ffmpeg-cloud-media-mcp` synchronously via Apify Run Sync API (`extract_audio` -> clean MP3 + automatic `-map_metadata -1` GPS/author PII stripping).\n3. **BYOK Webhook**: Set `DELIVERY_WEBHOOK_URL` and optional `ERROR_WEBHOOK_URL` in n8n Environment Variables.",
+        "height": 270,
+        "width": 440,
+        "color": 4
+      },
+      "id": "note-setup-05",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Estimated Cost per 1,000 Operations\n- **Apify Actor (`quantforge_data/ffmpeg-cloud-media-mcp`)**: **$0.05 / completed op** (`$50.00 / 1,000 ops` FREE tier; BRONZE `-5%`, SILVER `-15%`, GOLD–DIAMOND `-20%` -> `$0.04/op`) + `$0.00005` start.\n- **Zero Charge on Failure**: Invalid URLs, unsupported files, or download errors are never charged.\n- **Supported Ops**: `probe_media`, `extract_audio`, `generate_thumbnail`, `extract_keyframes`, `trim_media`, `compress_video`, `transcode_media`, `create_gif`.",
+        "height": 270,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-cost-05",
+      "name": "Sticky Note — Cost & Scaling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 20]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quantforge-ffmpeg-pipeline",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "trigger-webhook-05",
+      "name": "Webhook Trigger (Submit media_url)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/quantforge_data~ffmpeg-cloud-media-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ operation: $json.body?.operation || 'extract_audio', media_url: $json.body?.media_url || '', output_format: $json.body?.output_format || 'mp3', audio_bitrate_kbps: 128 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-ffmpeg-05",
+      "name": "Run FFmpeg Cloud Media MCP (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "continueOnFail": true,
+      "position": [440, 380]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ok-05",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-ok-05",
+      "name": "Check FFmpeg Status OK",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DELIVERY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ operation: $json.operation, output_url: $json.output_url, output_mime: $json.output_mime, output_bytes: $json.output_bytes, duration_sec: $json.duration_sec, pii_excluded: $json.pii_excluded }) }}",
+        "options": {}
+      },
+      "id": "http-deliver-05",
+      "name": "Send Processed Media Result (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow: 'QuantForge 05 FFmpeg Pipeline', error: $json.error || 'FFmpeg operation failed' }) }}",
+        "options": {}
+      },
+      "id": "http-error-05",
+      "name": "Send Error Alert (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 480]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Submit media_url)": {
+      "main": [
+        [
+          {
+            "node": "Run FFmpeg Cloud Media MCP (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run FFmpeg Cloud Media MCP (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Check FFmpeg Status OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check FFmpeg Status OK": {
+      "main": [
+        [
+          {
+            "node": "Send Processed Media Result (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Error Alert (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
