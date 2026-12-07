@@ -106,7 +106,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
     <nav class="top-nav">
       <a href="./">← All notes</a>
       <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
-      <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">Tools Hub</a>
       <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
     </nav>
     <article>
@@ -178,11 +178,11 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
 <p>Also, while submitting to the Official MCP Registry (<code>description &lt;= 100</code> chars), we ran into documented issue <code>modelcontextprotocol/registry#1468</code>: interactive <code>mcp-publisher login github</code> cannot publish to GitHub Organization namespaces unless you use a <code>read:org</code> PAT, GitHub Actions OIDC, or HTTP domain verification (<code>/.well-known/mcp-registry-auth</code>).</p>
 <h2>3. Trying the active MCP servers</h2>
 <p>No API key, <code>npm install</code>, or Docker needed for the active free sandboxes:</p>
-<pre><code>claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http academic-papers https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp</code></pre>
-<p>All client configs, <code>curl</code>/Python/Node examples, and n8n templates are on <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>, and the full catalog lives at <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">quantforge-hub.ryu-7f5.workers.dev</a>. If you&#x27;ve hit other Cloudflare Workers or Apify Standby MCP edge cases, I&#x27;d love to hear about them in the comments.</p>
+<pre><code>claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp
+claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp
+claude mcp add --transport http academic-papers https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp
+claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp</code></pre>
+<p>All client configs, <code>curl</code>/Python/Node examples, and n8n templates are on <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>, and the full catalog lives at <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">quantforge-hub.quantforge-data.workers.dev</a>. If you&#x27;ve hit other Cloudflare Workers or Apify Standby MCP edge cases, I&#x27;d love to hear about them in the comments.</p>
     </article>
     <footer class="site-foot">
       <p><a href="./">← Back to all notes</a> · <a href="./feed.xml">RSS</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">quantforge-mcp-hub</a></p>

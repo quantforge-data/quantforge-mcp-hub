@@ -15,13 +15,13 @@ Instead of opening five different web checkers before every deploy, we wrapped b
 ## 1. Connecting from Claude Code
 
 ```bash
-claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp
+claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/mcp
 ```
 
 From there, you can ask your editor directly:
 
-> *"Audit `https://quantforge-hub.ryu-7f5.workers.dev` for technical SEO, AI crawler rules, and `/llms.txt`, then check `cloudflare.com` and `stripe.com` for SPF/DMARC/RDAP posture."*
+> *"Audit `https://quantforge-hub.quantforge-data.workers.dev` for technical SEO, AI crawler rules, and `/llms.txt`, then check `cloudflare.com` and `stripe.com` for SPF/DMARC/RDAP posture."*
 
 ## 2. How the Website SEO & AI-Readiness Check Works
 
@@ -49,10 +49,10 @@ From there, you can ask your editor directly:
 ### Quick `curl` example
 
 ```bash
-curl -sS -X POST "https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/v1/audit" \
+curl -sS -X POST "https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/v1/audit" \
   -H "Content-Type: application/json" \
   -d '{
-    "url": "https://quantforge-hub.ryu-7f5.workers.dev",
+    "url": "https://quantforge-hub.quantforge-data.workers.dev",
     "check_sitemap": true,
     "check_llms_txt": true
   }'
@@ -68,7 +68,7 @@ Sample response:
     "pii_excluded": true,
     "results": [
       {
-        "url": "https://quantforge-hub.ryu-7f5.workers.dev/",
+        "url": "https://quantforge-hub.quantforge-data.workers.dev/",
         "http_status": 200,
         "open_graph_complete": true,
         "twitter_card": "summary_large_image",
@@ -108,7 +108,7 @@ What it checks (without collecting personal registrant data):
 ### Quick `curl` example (`POST /v1/audit-domain`)
 
 ```bash
-curl -sS -X POST "https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/v1/audit-domain" \
+curl -sS -X POST "https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/v1/audit-domain" \
   -H "Content-Type: application/json" \
   -d '{
     "domain": "cloudflare.com",

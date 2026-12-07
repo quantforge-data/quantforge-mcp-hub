@@ -15,7 +15,7 @@ We built **`doc-to-llm-markdown-mcp`** as a plain, zero-dependency Web-Standards
 
 ### Claude Code
 ```bash
-claude mcp add --transport http doc-to-llm https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http doc-to-llm https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp
 ```
 
 ### Cursor / Windsurf (`.cursor/mcp.json`)
@@ -23,7 +23,7 @@ claude mcp add --transport http doc-to-llm https://doc-to-llm-markdown-mcp.ryu-7
 {
   "mcpServers": {
     "quantforge-doc-to-llm": {
-      "url": "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp"
+      "url": "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp"
     }
   }
 }
@@ -46,7 +46,7 @@ Every tool in `doc-to-llm-markdown-mcp` works strictly on caller-supplied text:
 Strips `<head>`, `<script>`, `<style>`, `<noscript>`, `<svg>`, `<iframe>`, and `<template>` (plus `<nav>`, `<header>`, `<footer>`, `<aside>` when `strip_nav: true`) while protecting `<pre>` code blocks with placeholders so whitespace cleanup doesn't break indentation. HTML `<table>` elements are emitted both inline as Markdown tables and separately as structured JSON.
 
 ```bash
-curl -sS -X POST "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/html-to-markdown" \
+curl -sS -X POST "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/html-to-markdown" \
   -H "Content-Type: application/json" \
   -d '{
     "html": "<nav>Skip Me</nav><article><h1>Q4 Engineering Update</h1><p>Clean <strong>RAG</strong> preprocessing.</p><table><tr><th>Metric</th><th>Value</th></tr><tr><td>Cold Start</td><td>1ms</td></tr></table></article>",
@@ -64,7 +64,7 @@ Returned fields under `data`:
 Auto-detects `csv`, `tsv`, `markdown`, or `html` (`format: "auto"`), handles quoted RFC 4180 CSV fields, disambiguates duplicate column headers (`price`, `price_2`), infers scalar types (`integer`, `number`, `boolean`, `null`, `string`), and reports per-column `null_count` and `completeness_ratio`.
 
 ```bash
-curl -sS -X POST "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/table-to-json" \
+curl -sS -X POST "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/table-to-json" \
   -H "Content-Type: application/json" \
   -d '{
     "content": "| service | price_per_1k | pii_excluded |\n| --- | --- | --- |\n| doc-to-llm | 2.00 | true |\n| rss-digest | 1.50 | true |",
@@ -78,7 +78,7 @@ curl -sS -X POST "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/table-t
 Fixed-character splitting tends to slice right through Markdown sections and separate chunks from their headings. `rag_semantic_chunker` tracks a live heading stack (`#`..`######`), splits on heading boundaries when `preserve_headings: true`, attaches `heading_path` breadcrumbs to each chunk, carries `overlap_tokens` across paragraphs, splits oversized paragraphs on word boundaries, and attaches a WebCrypto `sha256` per chunk for deduplication.
 
 ```bash
-curl -sS -X POST "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/rag-chunk" \
+curl -sS -X POST "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/rag-chunk" \
   -H "Content-Type: application/json" \
   -d '{
     "text": "# Ingestion Guide\n\n## Deduplication\n\nStore each chunk SHA-256 hash so re-indexing skips unchanged sections.\n\n## Redaction\n\nRun PII redaction before generating embeddings.",
@@ -97,7 +97,7 @@ One small detail that cuts down false positives: **13–19 digit card candidates
 The response also never echoes matched raw values back into logs; it only returns `redacted_text`, `pii_detected`, `total_redactions`, `counts_by_category`, and `redacted_sha256`.
 
 ```bash
-curl -sS -X POST "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/redact-pii" \
+curl -sS -X POST "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/redact-pii" \
   -H "Content-Type: application/json" \
   -d '{
     "text": "Contact ops@example.com or 415-555-0199 from 198.51.100.42 (test card 4111-1111-1111-1111, order 9999-8888-7777-6661).",
@@ -127,6 +127,6 @@ Response:
 
 ## Source & examples
 
-All MCP configs, `curl`/Python/Node snippets, and our newer PDF + Tesseract OCR and FFmpeg tools are linked from [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub) and [quantforge-hub.ryu-7f5.workers.dev](https://quantforge-hub.ryu-7f5.workers.dev).
+All MCP configs, `curl`/Python/Node snippets, and our newer PDF + Tesseract OCR and FFmpeg tools are linked from [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub) and [quantforge-hub.quantforge-data.workers.dev](https://quantforge-hub.quantforge-data.workers.dev).
 
 If you run into gnarly HTML tables or Markdown edge cases in your RAG pipeline, drop an example in the comments—we're always looking for real inputs to test against.

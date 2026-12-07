@@ -5,7 +5,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp"
+        "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-dataset-etl": {
@@ -13,7 +13,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp"
+        "https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-rss-digest": {
@@ -21,7 +21,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp"
+        "https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-seo-llms-auditor": {
@@ -29,7 +29,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp"
+        "https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-tech-sec-auditor": {
@@ -37,7 +37,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp"
+        "https://tech-stack-security-headers-auditor.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-domain-dns": {
@@ -45,7 +45,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp"
+        "https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-openfda-recalls": {
@@ -53,7 +53,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://openfda-recall-snapshots.ryu-7f5.workers.dev/mcp"
+        "https://openfda-recall-snapshots.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-federal-register": {
@@ -61,7 +61,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://federal-register-snapshots.ryu-7f5.workers.dev/mcp"
+        "https://federal-register-snapshots.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-quant-risk-calc": {
@@ -69,7 +69,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://quant-arb-risk-calc-mcp.ryu-7f5.workers.dev/mcp"
+        "https://quant-arb-risk-calc-mcp.quantforge-data.workers.dev/mcp"
       ]
     },
     "quantforge-academic-papers": {
@@ -77,7 +77,7 @@
       "args": [
         "-y",
         "mcp-remote",
-        "https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp"
+        "https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp"
       ]
     }
   }

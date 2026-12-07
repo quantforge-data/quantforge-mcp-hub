@@ -106,7 +106,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
     <nav class="top-nav">
       <a href="./">← All notes</a>
       <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
-      <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">Tools Hub</a>
       <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
     </nav>
     <article>
@@ -118,12 +118,12 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
 <p>We built <strong><code>doc-to-llm-markdown-mcp</code></strong> as a plain, zero-dependency Web-Standards JS utility that runs on a free Cloudflare Worker (~1ms cold start, no login, no stored payloads) and only operates on text you pass in directly—no outbound scraping or <code>fetch()</code> calls.</p>
 <h2>Quick setup (no API key)</h2>
 <h3>Claude Code</h3>
-<pre><code>claude mcp add --transport http doc-to-llm https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp</code></pre>
+<pre><code>claude mcp add --transport http doc-to-llm https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp</code></pre>
 <h3>Cursor / Windsurf (<code>.cursor/mcp.json</code>)</h3>
 <pre><code>{
   &quot;mcpServers&quot;: {
     &quot;quantforge-doc-to-llm&quot;: {
-      &quot;url&quot;: &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp&quot;
+      &quot;url&quot;: &quot;https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp&quot;
     }
   }
 }</code></pre>
@@ -139,7 +139,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
 <h2>Walkthrough of the 4 tools</h2>
 <h3>1. <code>html_to_llm_markdown</code> (<code>POST /v1/html-to-markdown</code>)</h3>
 <p>Strips <code>&lt;head&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, <code>&lt;noscript&gt;</code>, <code>&lt;svg&gt;</code>, <code>&lt;iframe&gt;</code>, and <code>&lt;template&gt;</code> (plus <code>&lt;nav&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;aside&gt;</code> when <code>strip_nav: true</code>) while protecting <code>&lt;pre&gt;</code> code blocks with placeholders so whitespace cleanup doesn&#x27;t break indentation. HTML <code>&lt;table&gt;</code> elements are emitted both inline as Markdown tables and separately as structured JSON.</p>
-<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/html-to-markdown&quot; \
+<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/html-to-markdown&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
     &quot;html&quot;: &quot;&lt;nav&gt;Skip Me&lt;/nav&gt;&lt;article&gt;&lt;h1&gt;Q4 Engineering Update&lt;/h1&gt;&lt;p&gt;Clean &lt;strong&gt;RAG&lt;/strong&gt; preprocessing.&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Metric&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cold Start&lt;/td&gt;&lt;td&gt;1ms&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/article&gt;&quot;,
@@ -153,7 +153,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
 </ul>
 <h3>2. <code>table_to_structured_json</code> (<code>POST /v1/table-to-json</code>)</h3>
 <p>Auto-detects <code>csv</code>, <code>tsv</code>, <code>markdown</code>, or <code>html</code> (<code>format: &quot;auto&quot;</code>), handles quoted RFC 4180 CSV fields, disambiguates duplicate column headers (<code>price</code>, <code>price_2</code>), infers scalar types (<code>integer</code>, <code>number</code>, <code>boolean</code>, <code>null</code>, <code>string</code>), and reports per-column <code>null_count</code> and <code>completeness_ratio</code>.</p>
-<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/table-to-json&quot; \
+<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/table-to-json&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
     &quot;content&quot;: &quot;| service | price_per_1k | pii_excluded |\n| --- | --- | --- |\n| doc-to-llm | 2.00 | true |\n| rss-digest | 1.50 | true |&quot;,
@@ -162,7 +162,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
   }&#x27;</code></pre>
 <h3>3. <code>rag_semantic_chunker</code> (<code>POST /v1/rag-chunk</code>)</h3>
 <p>Fixed-character splitting tends to slice right through Markdown sections and separate chunks from their headings. <code>rag_semantic_chunker</code> tracks a live heading stack (<code>#</code>..<code>######</code>), splits on heading boundaries when <code>preserve_headings: true</code>, attaches <code>heading_path</code> breadcrumbs to each chunk, carries <code>overlap_tokens</code> across paragraphs, splits oversized paragraphs on word boundaries, and attaches a WebCrypto <code>sha256</code> per chunk for deduplication.</p>
-<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/rag-chunk&quot; \
+<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/rag-chunk&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
     &quot;text&quot;: &quot;# Ingestion Guide\n\n## Deduplication\n\nStore each chunk SHA-256 hash so re-indexing skips unchanged sections.\n\n## Redaction\n\nRun PII redaction before generating embeddings.&quot;,
@@ -174,7 +174,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
 <p>Redacts five common PII categories (<code>email</code>, <code>phone</code>, <code>ssn</code>, <code>credit_card</code>, <code>ipv4</code>) using either <code>[REDACTED_EMAIL]</code> (<code>placeholder_style: &quot;bracket&quot;</code>) or <code>***</code> (<code>placeholder_style: &quot;mask&quot;</code>).</p>
 <p>One small detail that cuts down false positives: <strong>13–19 digit card candidates are verified with the Luhn checksum</strong> before redacting. That way random 16-digit order IDs or tracking numbers stay intact while real payment cards get scrubbed.</p>
 <p>The response also never echoes matched raw values back into logs; it only returns <code>redacted_text</code>, <code>pii_detected</code>, <code>total_redactions</code>, <code>counts_by_category</code>, and <code>redacted_sha256</code>.</p>
-<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/redact-pii&quot; \
+<pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/v1/redact-pii&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
     &quot;text&quot;: &quot;Contact ops@example.com or 415-555-0199 from 198.51.100.42 (test card 4111-1111-1111-1111, order 9999-8888-7777-6661).&quot;,
@@ -198,7 +198,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
   }
 }</code></pre>
 <h2>Source &amp; examples</h2>
-<p>All MCP configs, <code>curl</code>/Python/Node snippets, and our newer PDF + Tesseract OCR and FFmpeg tools are linked from <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a> and <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">quantforge-hub.ryu-7f5.workers.dev</a>.</p>
+<p>All MCP configs, <code>curl</code>/Python/Node snippets, and our newer PDF + Tesseract OCR and FFmpeg tools are linked from <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a> and <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">quantforge-hub.quantforge-data.workers.dev</a>.</p>
 <p>If you run into gnarly HTML tables or Markdown edge cases in your RAG pipeline, drop an example in the comments—we&#x27;re always looking for real inputs to test against.</p>
     </article>
     <footer class="site-foot">

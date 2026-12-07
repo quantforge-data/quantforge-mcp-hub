@@ -12,7 +12,7 @@ const SERVERS = [
   {
     track: 'Track A (Quant / Trading)',
     name: 'quant-arb-risk-calc-mcp',
-    url: 'https://quant-arb-risk-calc-mcp.ryu-7f5.workers.dev/mcp',
+    url: 'https://quant-arb-risk-calc-mcp.quantforge-data.workers.dev/mcp',
     sampleTool: 'kelly_position_sizer',
     sampleArgs: {
       p: 0.58,
@@ -25,7 +25,7 @@ const SERVERS = [
   {
     track: 'Track B (Document / RAG)',
     name: 'doc-to-llm-markdown-mcp',
-    url: 'https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp',
+    url: 'https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp',
     sampleTool: 'rag_semantic_chunker',
     sampleArgs: {
       text: '# Architecture\n\nCloudflare Workers run deterministic RAG preprocessing at the edge.\n\n## Privacy\n\nNo caller payloads or PII are stored.',
@@ -37,7 +37,7 @@ const SERVERS = [
   {
     track: 'Track B (Data / ETL)',
     name: 'dataset-etl-dedupe-normalizer',
-    url: 'https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp',
+    url: 'https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp',
     sampleTool: 'merge_dedupe_datasets',
     sampleArgs: {
       datasets: [
@@ -52,7 +52,7 @@ const SERVERS = [
   {
     track: 'Track C (U.S. Gov Regulatory)',
     name: 'openfda-recall-snapshots',
-    url: 'https://openfda-recall-snapshots.ryu-7f5.workers.dev/mcp',
+    url: 'https://openfda-recall-snapshots.quantforge-data.workers.dev/mcp',
     sampleTool: 'get_openfda_recall_enforcement_feed',
     sampleArgs: {
       classification: 'Class I',
@@ -62,7 +62,7 @@ const SERVERS = [
   {
     track: 'Track C (U.S. Gov Regulatory)',
     name: 'federal-register-snapshots',
-    url: 'https://federal-register-snapshots.ryu-7f5.workers.dev/mcp',
+    url: 'https://federal-register-snapshots.quantforge-data.workers.dev/mcp',
     sampleTool: 'get_us_federal_register_rules_feed',
     sampleArgs: {
       open_comments_only: true,
@@ -72,7 +72,7 @@ const SERVERS = [
   {
     track: 'Track D (Content / News)',
     name: 'rss-atom-ai-digest-reader',
-    url: 'https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp',
+    url: 'https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp',
     sampleTool: 'parse_rss_atom_feeds',
     sampleArgs: {
       feed_urls: ['https://blog.cloudflare.com/rss/'],
@@ -83,7 +83,7 @@ const SERVERS = [
   {
     track: 'Track E (Technical SEO / llms.txt)',
     name: 'website-seo-llms-sitemap-auditor',
-    url: 'https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp',
+    url: 'https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/mcp',
     sampleTool: 'audit_website_seo_and_ai_readiness',
     sampleArgs: {
       url: 'https://example.com',
@@ -94,7 +94,7 @@ const SERVERS = [
   {
     track: 'Track E (DevSecOps / CI)',
     name: 'tech-stack-security-headers-auditor',
-    url: 'https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp',
+    url: 'https://tech-stack-security-headers-auditor.quantforge-data.workers.dev/mcp',
     sampleTool: 'audit_tech_stack_and_headers',
     sampleArgs: {
       url: 'https://example.com',
@@ -104,7 +104,7 @@ const SERVERS = [
   {
     track: 'Track F (B2B Ops / Domain DNS)',
     name: 'domain-dns-rdap-deliverability-auditor',
-    url: 'https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp',
+    url: 'https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp',
     sampleTool: 'audit_domain_dns_rdap_deliverability',
     sampleArgs: {
       domain: 'stripe.com',
@@ -115,7 +115,7 @@ const SERVERS = [
   {
     track: 'Track G (Academic R&D)',
     name: 'academic-research-papers-mcp',
-    url: 'https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp',
+    url: 'https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp',
     sampleTool: 'search_papers',
     sampleArgs: {
       query: 'model context protocol',

@@ -21,16 +21,16 @@ from typing import Any
 
 
 MCP_ENDPOINTS = {
-    "quant_risk_calc": "https://quant-arb-risk-calc-mcp.ryu-7f5.workers.dev/mcp",
-    "doc_to_llm": "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp",
-    "dataset_etl": "https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp",
-    "openfda_recalls": "https://openfda-recall-snapshots.ryu-7f5.workers.dev/mcp",
-    "federal_register": "https://federal-register-snapshots.ryu-7f5.workers.dev/mcp",
-    "rss_digest": "https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp",
-    "seo_llms_auditor": "https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp",
-    "tech_sec_auditor": "https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp",
-    "domain_dns": "https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp",
-    "academic_papers": "https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp",
+    "quant_risk_calc": "https://quant-arb-risk-calc-mcp.quantforge-data.workers.dev/mcp",
+    "doc_to_llm": "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp",
+    "dataset_etl": "https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp",
+    "openfda_recalls": "https://openfda-recall-snapshots.quantforge-data.workers.dev/mcp",
+    "federal_register": "https://federal-register-snapshots.quantforge-data.workers.dev/mcp",
+    "rss_digest": "https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp",
+    "seo_llms_auditor": "https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/mcp",
+    "tech_sec_auditor": "https://tech-stack-security-headers-auditor.quantforge-data.workers.dev/mcp",
+    "domain_dns": "https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp",
+    "academic_papers": "https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp",
 }
 
 

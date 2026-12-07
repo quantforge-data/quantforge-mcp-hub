@@ -58,12 +58,12 @@ We also ran the fee math across six platforms using a modest `$300/mo` baseline 
 
 If you write technical notes across Dev.to, GitHub Pages, and your own site, it helps to know whether anyone actually clicks through, without dropping heavy analytics scripts or storing IP addresses.
 
-We added a tiny counter to our existing Cloudflare Worker (`quantforge-hub`) backed by free Workers KV. It only increments aggregated counts for `utm_source`, `utm_campaign`, and page path, caps itself at 120 KV writes/day (well under the 1,000/day free limit), and stores zero IPs or personal data. You can see the raw output live at [quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json](https://quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json).
+We added a tiny counter to our existing Cloudflare Worker (`quantforge-hub`) backed by free Workers KV. It only increments aggregated counts for `utm_source`, `utm_campaign`, and page path, caps itself at 120 KV writes/day (well under the 1,000/day free limit), and stores zero IPs or personal data. You can see the raw output live at [quantforge-hub.quantforge-data.workers.dev/lab/metrics.json](https://quantforge-hub.quantforge-data.workers.dev/lab/metrics.json).
 
 If you want to browse the full comparison notes or the starter kit we put together from these experiments:
-- Notes & tables: [quantforge-hub.ryu-7f5.workers.dev/lab](https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=devto_en&utm_campaign=art5_2026_media) ([Japanese summary](https://quantforge-hub.ryu-7f5.workers.dev/lab/ja?utm_source=devto_en&utm_campaign=art5_2026_media_ja))
+- Notes & tables: [quantforge-hub.quantforge-data.workers.dev/lab](https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=devto_en&utm_campaign=art5_2026_media) ([Japanese summary](https://quantforge-hub.quantforge-data.workers.dev/lab/ja?utm_source=devto_en&utm_campaign=art5_2026_media_ja))
 - Free MIT repo (MCP configs & n8n workflows): [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub)
-- Paid engineering starter kit (`$19`, raw CSV/JSON & middleware): [quantforge-hub.ryu-7f5.workers.dev/kit](https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=devto_en&utm_campaign=art5_kit)
+- Paid engineering starter kit (`$19`, raw CSV/JSON & middleware): [quantforge-hub.quantforge-data.workers.dev/kit](https://quantforge-hub.quantforge-data.workers.dev/kit?utm_source=devto_en&utm_campaign=art5_kit)
 
 ---
 *Note: All policy and fee numbers above were checked directly against official documentation on Dec 7, 2026. We use AI tools to help draft and organize these writeups, and verify the figures and code ourselves. Nothing here is legal or financial advice.*

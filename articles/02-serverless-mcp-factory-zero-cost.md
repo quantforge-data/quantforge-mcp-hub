@@ -92,10 +92,10 @@ Also, while submitting to the Official MCP Registry (`description <= 100` chars)
 No API key, `npm install`, or Docker needed for the active free sandboxes:
 
 ```bash
-claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http academic-papers https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp
+claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp
+claude mcp add --transport http academic-papers https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp
+claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp
 ```
 
-All client configs, `curl`/Python/Node examples, and n8n templates are on [GitHub](https://github.com/quantforge-data/quantforge-mcp-hub), and the full catalog lives at [quantforge-hub.ryu-7f5.workers.dev](https://quantforge-hub.ryu-7f5.workers.dev). If you've hit other Cloudflare Workers or Apify Standby MCP edge cases, I'd love to hear about them in the comments.
+All client configs, `curl`/Python/Node examples, and n8n templates are on [GitHub](https://github.com/quantforge-data/quantforge-mcp-hub), and the full catalog lives at [quantforge-hub.quantforge-data.workers.dev](https://quantforge-hub.quantforge-data.workers.dev). If you've hit other Cloudflare Workers or Apify Standby MCP edge cases, I'd love to hear about them in the comments.

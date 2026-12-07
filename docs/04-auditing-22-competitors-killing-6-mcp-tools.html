@@ -106,7 +106,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
     <nav class="top-nav">
       <a href="./">← All notes</a>
       <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
-      <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">Tools Hub</a>
       <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
     </nav>
     <article>
@@ -149,9 +149,9 @@ npx -y github:quantforge-data/quantforge-mcp-hub --list
 npx -y github:quantforge-data/quantforge-mcp-hub --server dns-rdap
 npx -y github:quantforge-data/quantforge-mcp-hub --server academic-papers</code></pre>
 <p>Or connect directly over Streamable HTTP in Claude Code:</p>
-<pre><code>claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http academic-papers https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp</code></pre>
+<pre><code>claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp
+claude mcp add --transport http academic-papers https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp
+claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp</code></pre>
 <p>All the configs, runnable examples, and 7 n8n templates live in <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a>, and the heavier Apify tools are listed at <a href="https://apify.com/quantforge_data" rel="noopener">apify.com/quantforge_data</a>.</p>
 <p>If you&#x27;re shipping MCP tools or automation Actors right now, check your 30-day external run benchmarks and your free-vs-paid boundary early. It would have saved us a lot of wasted effort.</p>
     </article>

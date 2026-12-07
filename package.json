@@ -15,7 +15,7 @@
     "type": "git",
     "url": "https://github.com/quantforge-data/quantforge-mcp-hub.git"
   },
-  "homepage": "https://quantforge-hub.ryu-7f5.workers.dev",
+  "homepage": "https://quantforge-hub.quantforge-data.workers.dev",
   "keywords": [
     "mcp",
     "model-context-protocol",

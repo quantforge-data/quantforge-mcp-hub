@@ -106,7 +106,7 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
     <nav class="top-nav">
       <a href="./">← All notes</a>
       <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
-      <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">Tools Hub</a>
       <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
     </nav>
     <article>
@@ -120,10 +120,10 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
 </ol>
 <p>Instead of opening five different web checkers before every deploy, we wrapped both checks as small stateless Cloudflare Workers that expose plain REST routes and Streamable HTTP MCP, so you can run them straight from Claude Code, Cursor, CI, or <code>curl</code> without signing up for an API key.</p>
 <h2>1. Connecting from Claude Code</h2>
-<pre><code>claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp</code></pre>
+<pre><code>claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp
+claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/mcp</code></pre>
 <p>From there, you can ask your editor directly:</p>
-<blockquote><p><em>&quot;Audit <code>https://quantforge-hub.ryu-7f5.workers.dev</code> for technical SEO, AI crawler rules, and <code>/llms.txt</code>, then check <code>cloudflare.com</code> and <code>stripe.com</code> for SPF/DMARC/RDAP posture.&quot;</em></p></blockquote>
+<blockquote><p><em>&quot;Audit <code>https://quantforge-hub.quantforge-data.workers.dev</code> for technical SEO, AI crawler rules, and <code>/llms.txt</code>, then check <code>cloudflare.com</code> and <code>stripe.com</code> for SPF/DMARC/RDAP posture.&quot;</em></p></blockquote>
 <h2>2. How the Website SEO &amp; AI-Readiness Check Works</h2>
 <p><code>audit_website_seo_and_ai_readiness</code> (also callable via <code>POST /v1/audit</code>) validates every redirect hop against private IPs, loopback, CGNAT, and cloud metadata endpoints (<code>169.254.169.254</code>), then computes two 0–100 scores:</p>
 <h3><code>seo_score</code> (0–100)</h3>
@@ -148,10 +148,10 @@ claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitema
 <li><code>/llms.txt</code> per <a href="https://llmstxt.org/" rel="noopener">llmstxt.org</a>: present (<code>20</code> pts) + Markdown headings (<code>8</code> pts) + at least two documentation links (<code>7</code> pts)</li>
 </ul>
 <h3>Quick <code>curl</code> example</h3>
-<pre><code>curl -sS -X POST &quot;https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/v1/audit&quot; \
+<pre><code>curl -sS -X POST &quot;https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/v1/audit&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
-    &quot;url&quot;: &quot;https://quantforge-hub.ryu-7f5.workers.dev&quot;,
+    &quot;url&quot;: &quot;https://quantforge-hub.quantforge-data.workers.dev&quot;,
     &quot;check_sitemap&quot;: true,
     &quot;check_llms_txt&quot;: true
   }&#x27;</code></pre>
@@ -163,7 +163,7 @@ claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitema
     &quot;pii_excluded&quot;: true,
     &quot;results&quot;: [
       {
-        &quot;url&quot;: &quot;https://quantforge-hub.ryu-7f5.workers.dev/&quot;,
+        &quot;url&quot;: &quot;https://quantforge-hub.quantforge-data.workers.dev/&quot;,
         &quot;http_status&quot;: 200,
         &quot;open_graph_complete&quot;: true,
         &quot;twitter_card&quot;: &quot;summary_large_image&quot;,
@@ -197,7 +197,7 @@ claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitema
 <li><strong>No personal contact info</strong>: Only bare domains or URLs are accepted (email addresses with <code>@</code> return HTTP 400), and RDAP <code>entities</code> / <code>vcardArray</code> registrant blocks are stripped before serializing.</li>
 </ul>
 <h3>Quick <code>curl</code> example (<code>POST /v1/audit-domain</code>)</h3>
-<pre><code>curl -sS -X POST &quot;https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/v1/audit-domain&quot; \
+<pre><code>curl -sS -X POST &quot;https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/v1/audit-domain&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
     &quot;domain&quot;: &quot;cloudflare.com&quot;,

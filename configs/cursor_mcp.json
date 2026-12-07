@@ -1,34 +1,34 @@
 {
   "mcpServers": {
     "quantforge-doc-to-llm": {
-      "url": "https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp"
+      "url": "https://doc-to-llm-markdown-mcp.quantforge-data.workers.dev/mcp"
     },
     "quantforge-dataset-etl": {
-      "url": "https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp"
+      "url": "https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp"
     },
     "quantforge-rss-digest": {
-      "url": "https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp"
+      "url": "https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp"
     },
     "quantforge-seo-llms-auditor": {
-      "url": "https://website-seo-llms-sitemap-auditor.ryu-7f5.workers.dev/mcp"
+      "url": "https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/mcp"
     },
     "quantforge-tech-sec-auditor": {
-      "url": "https://tech-stack-security-headers-auditor.ryu-7f5.workers.dev/mcp"
+      "url": "https://tech-stack-security-headers-auditor.quantforge-data.workers.dev/mcp"
     },
     "quantforge-domain-dns": {
-      "url": "https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp"
+      "url": "https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp"
     },
     "quantforge-openfda-recalls": {
-      "url": "https://openfda-recall-snapshots.ryu-7f5.workers.dev/mcp"
+      "url": "https://openfda-recall-snapshots.quantforge-data.workers.dev/mcp"
     },
     "quantforge-federal-register": {
-      "url": "https://federal-register-snapshots.ryu-7f5.workers.dev/mcp"
+      "url": "https://federal-register-snapshots.quantforge-data.workers.dev/mcp"
     },
     "quantforge-quant-risk-calc": {
-      "url": "https://quant-arb-risk-calc-mcp.ryu-7f5.workers.dev/mcp"
+      "url": "https://quant-arb-risk-calc-mcp.quantforge-data.workers.dev/mcp"
     },
     "quantforge-academic-papers": {
-      "url": "https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp"
+      "url": "https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp"
     }
   }
 }

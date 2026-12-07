@@ -79,9 +79,9 @@ npx -y github:quantforge-data/quantforge-mcp-hub --server academic-papers
 Or connect directly over Streamable HTTP in Claude Code:
 
 ```bash
-claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http academic-papers https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp
-claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp
+claude mcp add --transport http academic-papers https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp
+claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp
 ```
 
 All the configs, runnable examples, and 7 n8n templates live in [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub), and the heavier Apify tools are listed at [apify.com/quantforge_data](https://apify.com/quantforge_data).
