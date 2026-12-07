@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-  <title>QuantForge Data Engineering</title>
+  <title>QuantForge Engineering Notes</title>
   <link>https://quantforge-data.github.io/quantforge-mcp-hub/</link>
-  <description>Cloud FFmpeg/OCR Apify Actors, zero-auth Streamable HTTP MCP sandboxes, Cloudflare Workers engineering, and 7 BYOK n8n templates.</description>
+  <description>Practical engineering notes from building small MCP servers, Cloudflare Workers, and Apify tools.</description>
   <item>
-    <title>2026 Creator &amp; Micro-API Economics: We Archived 15 Official Policies Verbatim (Medium Ban, X 13.3x URL Tax, Polar MoR)</title>
+    <title>Checking 2026 Creator and Micro-API Platform Rules Before Building</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/05-2026-creator-api-economics-policy-audit.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/05-2026-creator-api-economics-policy-audit.html</guid>
-    <description>Verbatim audit of 15 official 2026 platform policies across X API v2, Medium, Substack Pangram AI detection, beehiiv, note.com, and Polar.sh MoR plus $0 edge UTM telemetry.</description>
+    <description>We read 15 official 2026 help docs and pricing pages for Medium, X API v2, Substack, note.com, and Polar.sh before building a media funnel. Here is what surprised us.</description>
   </item>
   <item>
-    <title>We Audited 22 Apify Competitors and Killed 6 of Our Own MCP Tools (Real Numbers Inside)</title>
+    <title>We Checked 22 Apify Competitors and Shut Down 6 of Our Own MCP Tools</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/04-auditing-22-competitors-killing-6-mcp-tools.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/04-auditing-22-competitors-killing-6-mcp-tools.html</guid>
-    <description>Why cumulative run counts lie, how our free Cloudflare Workers cannibalized our paid Actors, and the real numbers behind pivoting to cloud FFmpeg, Tesseract OCR, and flat-rate WebP.</description>
+    <description>Why lifetime run counts are misleading, how our free Cloudflare Workers accidentally cannibalized our paid Actors, and why we pivoted toward FFmpeg, Tesseract OCR, and WebP.</description>
   </item>
   <item>
-    <title>Shipping 16 Deterministic AI/MCP Tools Across 7 Tracks at $0/Month Edge Infra: Dual-Channel Cloudflare Workers + Apify Standby Architecture &amp; 6 Real Production Pitfalls</title>
-    <link>https://quantforge-data.github.io/quantforge-mcp-hub/02-serverless-mcp-factory-zero-cost.html</link>
-    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/02-serverless-mcp-factory-zero-cost.html</guid>
-    <description>How we deployed 10 zero-auth Streamable HTTP MCP servers (Official MCP Registry 10/10, Glama A×7/B×3) and Apify Store PPE Actors on Cloudflare Workers Free Tier ($0/mo) and the 6 real bugs we hit.</description>
-  </item>
-  <item>
-    <title>Auditing /llms.txt, AI Crawler robots.txt Policies, and SPF/DMARC/RDAP Deliverability Directly from Claude Code &amp; Cursor via Free Remote MCP</title>
+    <title>Checking llms.txt, AI Crawler Rules, and SPF/DMARC from Your Editor</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/03-ai-readiness-llms-txt-domain-deliverability.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/03-ai-readiness-llms-txt-domain-deliverability.html</guid>
-    <description>A practical engineering guide to checking Technical SEO, GPTBot/ClaudeBot/PerplexityBot access, /llms.txt readiness, and corporate domain DNS/SPF/DMARC/RDAP hygiene from your AI coding agent or CI pipeline.</description>
+    <description>A practical guide to checking technical SEO, GPTBot/ClaudeBot robots.txt policies, /llms.txt, and corporate domain SPF/DMARC/RDAP health via remote MCP or curl.</description>
   </item>
   <item>
-    <title>Zero-Scraping Document Preprocessing for RAG: HTML-to-Markdown, Typed Tables, Semantic Chunking &amp; Luhn PII Redaction in 1ms on Cloudflare Workers MCP</title>
+    <title>6 Real Bugs We Hit Running Free Cloudflare Workers + Apify MCP Tools</title>
+    <link>https://quantforge-data.github.io/quantforge-mcp-hub/02-serverless-mcp-factory-zero-cost.html</link>
+    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/02-serverless-mcp-factory-zero-cost.html</guid>
+    <description>Notes from building dual-channel MCP tools on Cloudflare Workers Free Tier ($0/mo) and Apify Store, and six production bugs we only caught after running live traffic.</description>
+  </item>
+  <item>
+    <title>Cleaning HTML, Tables, and PII for RAG Without Headless Browsers</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/01-zero-scraping-rag-doc-to-llm-mcp.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/01-zero-scraping-rag-doc-to-llm-mcp.html</guid>
-    <description>Why deterministic, zero-dependency RAG preprocessing on Cloudflare Workers Streamable HTTP MCP beats burning LLM tokens or headless browsers on caller-owned HTML, tables, and PII.</description>
+    <description>How we built a zero-dependency Cloudflare Workers MCP tool for HTML-to-Markdown, typed table parsing, heading-aware chunking, and Luhn-checked PII redaction.</description>
   </item>
 </channel>
 </rss>

@@ -1,79 +1,69 @@
 ---
-title: "2026 Creator & Micro-API Economics: We Archived 15 Official Policies Verbatim (Medium Ban, X 13.3x URL Tax, Polar MoR)"
+title: "Checking 2026 Creator and Micro-API Platform Rules Before Building"
 published: true
-description: "Verbatim audit of 15 official 2026 platform policies across X API v2, Medium, Substack Pangram AI detection, beehiiv, note.com, and Polar.sh MoR—plus how we wired $0 edge UTM telemetry."
+description: "We read 15 official 2026 help docs and pricing pages for Medium, X API v2, Substack, note.com, and Polar.sh before building a media funnel. Here is what surprised us."
 tags: indiehackers, cloudflare, ai, programming
 ---
 
-> **Transparency ("How I make this")**: Compiled from our live Parallel Challenge Factory telemetry and 15 verbatim official policy documents archived on 2026-12-07 with AI assistance, then verified and edited by the human editor-in-chief. No financial advice and no earnings guarantees.
+A lot of advice floating around about indie developer marketing and creator monetization is quietly two years out of date. People still repeat the same playbook: hook up an automated X account on the free API tier, syndicate technical posts onto Medium's Partner Program, and funnel traffic back to your tools.
 
-Most creator-economy and micro-SaaS distribution playbooks circulating online are still running on 2023–2024 assumptions: *"Automate X posts on the free API tier, syndicate AI-written breakdowns behind Medium's paywall, and collect ad-share revenue."*
+Before spending time wiring up a content workflow alongside our small MCP and API tools, we decided to stop relying on memory and actually read the current official docs. On December 7, 2026, we pulled 15 primary pricing and policy pages across X, Medium, Substack, beehiiv, note.com, Zenn, and Polar.sh.
 
-Before launching a primary-data media flywheel alongside our serverless MCP/API tools, we refused to rely on summaries or memory. We fetched and archived **15 official 2026 help-center and API pricing documents verbatim** across X, Medium, Substack, beehiiv, note.com, Zenn, and Polar.sh.
+Four details in those official pages immediately changed our plans.
 
-Four primary-source findings immediately killed half our initial assumptions—and reshaped our entire `$0/mo` distribution architecture.
+## 1. Medium's Partner Program bans AI-assisted paywalled posts permanently
 
----
+Medium updated its *Artificial Intelligence (AI) Content Policy* on December 2, 2026, and its *Revocation from the Medium Partner Program* policy on November 11, 2026. The wording leaves very little ambiguity:
 
-## 1. Medium Partner Program Is a Permanent Ban Trap for AI-Assisted Media
+- AI-generated writing is not allowed behind the Partner Program paywall, **even if you disclose it**.
+- Undisclosed AI-assisted stories are limited to "Network Only" distribution, meaning no broader feed discovery.
+- If you trip the rule, the penalty is stated plainly: *"Removal from the Partner Program is permanent. There is no appeals process."*
 
-From Medium's official *Artificial Intelligence (AI) Content Policy* (updated 2026-12-02) and *Revocation from the Medium Partner Program* (updated 2026-11-11):
+If you use LLMs anywhere in your drafting or editing loop, building a subscription strategy on Medium's paywall is a dead end. We took Medium paywalling completely off the table.
 
-- AI-generated writing—**whether disclosed or not**—is strictly prohibited behind the Partner Program paywall.
-- Undisclosed AI-assisted writing is restricted to **Network Only** distribution (zero algorithmic discovery).
-- Penalty verbatim: **"Removal from the Partner Program is permanent. There is no appeals process."**
+## 2. X API v2 dropped its free tier and prices link posts at 13.3x
 
-**Architectural verdict:** Never build a recurring media business around Medium's paywall if AI assists production. Exclude Medium paywall mechanically in your pre-publish linter (`medium_paywall_enabled: false`).
+According to X's current developer pricing page (`docs.x.com/x-api/getting-started/pricing.md`), the old free monthly posting tier is gone. Everything runs on prepaid pay-per-use credits, and the per-request pricing is wild:
 
----
-
-## 2. X API v2 Removed Its Free Tier and Charges a 13.3× URL Tax
-
-From X's official developer pricing doc (`docs.x.com/x-api/getting-started/pricing.md`):
-
-| X API v2 Operation | Official 2026 Unit Price |
+| X API v2 Endpoint | Official 2026 Price |
 |---|---:|
-| Free monthly tier | **Removed** (pay-per-usage prepaid credits only) |
-| `Post: Create` (text/media) | `$0.015` / request |
-| `Post: Create (with URL)` | **`$0.200` / request (13.3× tax!)** |
+| Free monthly tier | Removed (prepaid credits only) |
+| `Post: Create` (text or media) | `$0.015` / request |
+| `Post: Create` (post with a URL) | **`$0.200` / request (13.3x)** |
 | `Posts: Read` | `$0.005` / resource |
-| Owned Reads (`GET /2/users/{id}/tweets`) | `$0.001` / resource |
+| Owned reads (`GET /2/users/{id}/tweets`) | `$0.001` / resource |
 
-Even before counting X's recommendation penalty on outbound links, X prices URL-bearing posts at **13.3× the cost of text posts** at the API layer itself.
+Even before you worry about feed algorithms downranking external links, the API itself charges 13.3 times more just to include a URL in a post.
 
-**Architectural verdict:**
-1. Treat X strictly as a `$0` **top-of-funnel distribution channel** via browser scheduling—not an ad-share payout engine.
-2. Enforce **zero URLs AND zero schemeless bare domains** in the main post via an automated linter; move UTM links to the reply or profile.
+Our takeaway was simple: don't pay API credits to spam automated link tweets. If we post on X at all, we write plain notes manually or via browser scheduling ($0), keep links out of the main post, and put any reference link in a reply or bio.
 
----
+## 3. Substack's AI detection and actual take-home math across platforms
 
-## 3. Substack's Pangram AI Detection & 2026 Take-Rate Math
+Since July 21, 2026, Substack has integrated **Pangram** AI text scanning on posts and notes. Readers can turn on a setting that badges posts flagged as 100% AI-generated, while creators can fill out a short "How I make this" note inside publication settings explaining their workflow.
 
-Substack introduced **Pangram AI text scanning** on posts and notes published after July 21, 2026, allowing readers to badge 100% AI-generated feeds—while also providing a `"How I make this"` transparency statement.
+That lines up with what most developers already feel anyway: generic AI essays are noise, and nobody wants to read them. The only thing worth publishing is concrete work people can verify, such as real benchmarks, broken edge cases, actual code, and direct links to primary docs.
 
-Pretending to be a generic human essayist in 2026 is a losing strategy. The defensible moat is **verifiable primary telemetry** (live API benchmarks, production bug postmortems, reproducible code, and transparent receipts) paired with explicit disclosure.
+We also ran the fee math across six platforms using a modest `$300/mo` baseline (`$30 × 10` paid customers) straight from the official pricing tables:
 
-Here is the real net creator take rate we computed on a `$300/mo` baseline (`$30 × 10` customers) from official pricing docs:
-
-| Platform / Channel | Fixed Monthly Cost | Effective Creator Net Retained | Key Structural Tradeoff |
+| Platform | Monthly Fixed Fee | Net Take-Home (at `$300/mo`) | Practical Tradeoff |
 |---|---:|---:|---|
-| **Polar.sh MoR** (US card) | `$0` (Starter) | **93.3%** (`5% + $0.50`) | Global VAT/sales tax MoR, Japan payouts, `Polar-Version: 2026-10` License Keys |
-| **Polar.sh MoR** (EU + 25% VAT) | `$0` (Starter) | **90.2%** | Still +13 pts above marketplaces while offloading global tax liability |
-| **note.com (JP)** (Credit card) | `$0` | **85.5%** (`5%` + `10%` of remainder) | Highest domestic JP conversion + formal Tokushoho mediation |
-| **Substack Paid** | `$0` | **84.4%** (`10% + 2.9%+$0.30 + 0.7%`) | Owned email list + Notes discovery; migrate to beehiiv Lite (`$49/mo`, `0%` cut) above `~$500/mo` |
-| **Apify Store PPE** | `$0` | **~77.0%** (`20%` + compute) | Unbeatable for sub-cent micro-events (`$0.004–$0.05`); pin `256 MB` via PUT API! |
-| **RapidAPI Hub** | `$0` | **~71.5%** (`25%` + PayPal fees) | ~2 month payout delay + worst margin |
+| **Polar.sh** (US card) | `$0` | **93.3%** (`5% + $0.50`) | Acts as Merchant of Record (handles global VAT/tax), supports Japan payouts, includes License Keys API |
+| **Polar.sh** (EU + 25% VAT) | `$0` | **90.2%** | Still keeps more than marketplaces while offloading tax compliance |
+| **note.com** (JP credit card) | `$0` | **85.5%** (`5%` + `10%`) | Best fit for Japanese readers; handles Tokushoho seller mediation |
+| **Substack Paid** | `$0` | **84.4%** (`10%` + Stripe `2.9%+$0.30` + `0.7%`) | Owned email list; worth switching to beehiiv Lite (`$49/mo`, `0%` cut) once revenue passes `~$500/mo` |
+| **Apify Store** (Pay-Per-Event) | `$0` | **~77.0%** (`20%` + compute) | Great for tiny sub-cent usage (`$0.004–$0.05/event`), provided you pin container memory to `256 MB` |
+| **RapidAPI Hub** | `$0` | **~71.5%** (`25%` + PayPal fees) | Thin margin and roughly a two-month payout lag |
+
+## 4. Measuring clicks on Cloudflare Workers without tracking users
+
+If you write technical notes across Dev.to, GitHub Pages, and your own site, it helps to know whether anyone actually clicks through, without dropping heavy analytics scripts or storing IP addresses.
+
+We added a tiny counter to our existing Cloudflare Worker (`quantforge-hub`) backed by free Workers KV. It only increments aggregated counts for `utm_source`, `utm_campaign`, and page path, caps itself at 120 KV writes/day (well under the 1,000/day free limit), and stores zero IPs or personal data. You can see the raw output live at [quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json](https://quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json).
+
+If you want to browse the full comparison notes or the starter kit we put together from these experiments:
+- Notes & tables: [quantforge-hub.ryu-7f5.workers.dev/lab](https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=devto_en&utm_campaign=art5_2026_media) ([Japanese summary](https://quantforge-hub.ryu-7f5.workers.dev/lab/ja?utm_source=devto_en&utm_campaign=art5_2026_media_ja))
+- Free MIT repo (MCP configs & n8n workflows): [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub)
+- Paid engineering starter kit (`$19`, raw CSV/JSON & middleware): [quantforge-hub.ryu-7f5.workers.dev/kit](https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=devto_en&utm_campaign=art5_kit)
 
 ---
-
-## 4. Wiring `$0` Edge UTM Telemetry & Real Non-Cannibalized Deliverables
-
-A media channel without closed-loop attribution is just vanity writing. We wired a zero-cost, PII-free telemetry pipeline directly on Cloudflare Workers Free Tier (`quantforge-hub`) + Workers KV:
-
-- **Live Public Lab Landing (EN)**: [quantforge-hub.ryu-7f5.workers.dev/lab](https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=devto_en&utm_campaign=art5_2026_media)
-- **Live Public Lab Landing (JP)**: [quantforge-hub.ryu-7f5.workers.dev/lab/ja](https://quantforge-hub.ryu-7f5.workers.dev/lab/ja?utm_source=devto_en&utm_campaign=art5_2026_media_ja)
-- **RSS 2.0 Feed**: [quantforge-hub.ryu-7f5.workers.dev/lab/feed.xml](https://quantforge-hub.ryu-7f5.workers.dev/lab/feed.xml)
-- **Read-Only Aggregated UTM JSON**: [quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json](https://quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json) (stores aggregated `utm_source` and `utm_campaign` counts only—zero IPs, zero PII, hard-capped at 120 KV writes/day inside the 1,000/day free quota).
-- **Zero Self-Cannibalization Engineering Kit (`$19` spec)**: [quantforge-hub.ryu-7f5.workers.dev/kit](https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=devto_en&utm_campaign=art5_kit) — 0.0% file overlap with our free MIT [GitHub Content Hub](https://github.com/quantforge-data/quantforge-mcp-hub).
-
-Every claim above is backed by live endpoints and exact-binomial early-stopping gates (`FPR < 0.01%`)—no vanity metrics, no small-sample hype.
+*Note: All policy and fee numbers above were checked directly against official documentation on Dec 7, 2026. We use AI tools to help draft and organize these writeups, and verify the figures and code ourselves. Nothing here is legal or financial advice.*

@@ -3,60 +3,147 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QuantForge Data — Engineering Guides, Cloud FFmpeg/OCR Actors &amp; Remote MCP Hub</title>
-  <meta name="description" content="Empirical engineering guides, 3 live Class I cloud FFmpeg/OCR/WebP Apify Actors, 4 active zero-auth Cloudflare Workers MCP sandboxes, and 7 BYOK n8n templates.">
+  <title>QuantForge Engineering Notes</title>
+  <meta name="description" content="Practical engineering notes from building small MCP servers, Cloudflare Workers, and Apify tools—mostly bugs we hit, benchmarks we pulled, and things that didn't work.">
   <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/">
-  <link rel="alternate" type="application/rss+xml" title="QuantForge Data Engineering RSS" href="https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml">
-  <style>
-:root{--bg:#0b1120;--card:#131c31;--bd:#24324d;--tx:#f1f5f9;--mt:#94a3b8;--ac:#38bdf8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
-main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
-a{color:var(--ac)}h1{font-size:1.9rem;line-height:1.25}h2{margin-top:32px;border-left:4px solid var(--ac);padding-left:10px}
-pre{background:#070b14;border:1px solid var(--bd);border-radius:10px;padding:14px;overflow-x:auto}
-code{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:#7dd3fc}
-blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;background:var(--card);border-radius:6px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
-.meta{color:var(--mt);font-size:.88rem}nav{margin-bottom:24px;font-size:.92rem}
-</style>
+  <link rel="alternate" type="application/rss+xml" title="QuantForge Engineering Notes" href="https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml">
+  <style>:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --code-bg: #f5f5f4;
+  --border: #e7e5e4;
+  --text: #1c1917;
+  --muted: #57534e;
+  --accent: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --surface: #1c1c1a;
+    --code-bg: #232320;
+    --border: #2e2e2a;
+    --text: #ecebe8;
+    --muted: #a1a09a;
+    --accent: #60a5fa;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site-head { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 36px; }
+header.site-head h1 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; }
+header.site-head p { margin: 0 0 14px; color: var(--muted); }
+nav.top-nav { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+nav.top-nav a { color: var(--muted); }
+nav.top-nav a:hover { color: var(--accent); }
+article h1 { font-size: 1.95rem; line-height: 1.28; letter-spacing: -0.02em; margin: 0 0 10px; }
+article h2 { font-size: 1.32rem; margin: 38px 0 12px; letter-spacing: -0.01em; }
+article h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+.cover { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 16px 0 24px; display: block; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 18px 0;
+  line-height: 1.5;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre code { background: none; padding: 0; font-size: 0.84rem; }
+blockquote {
+  border-left: 3px solid var(--border);
+  margin: 18px 0;
+  padding: 4px 16px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+.post-list { list-style: none; padding: 0; margin: 0; }
+.post-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-item:first-child { padding-top: 4px; }
+.post-item h2 { margin: 4px 0 8px; font-size: 1.22rem; line-height: 1.35; }
+.post-item h2 a { color: var(--text); }
+.post-item h2 a:hover { color: var(--accent); }
+.post-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.post-date { font-size: 0.83rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); }</style>
 </head>
 <body>
   <main>
-    <h1>QuantForge Data — Engineering Guides &amp; Flagship MCP Hub</h1>
-    <p>3 live Class I cloud binary/OCR Apify Actors (FFmpeg 7, Tesseract OCR PDF, flat-rate WebP) + 4 active zero-auth Cloudflare Workers MCP sandboxes + 7 BYOK n8n templates.</p>
-    <p>
-      <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Live Flagship Hub</a> ·
-      <a href="https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=index_lab" rel="noopener">Public Lab Telemetry</a> ·
-      <a href="https://quantforge-hub.ryu-7f5.workers.dev/connectors" rel="noopener">Glama Connectors (10/10)</a> ·
-      <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub Repo &amp; 7 n8n Templates</a> ·
-      <a href="https://apify.com/quantforge_data" rel="noopener">Apify Store</a> ·
-      <a href="./feed.xml">RSS Feed</a>
-    </p>
-    <h2>Engineering Articles</h2>
-    <div class="card">
-      <div class="meta">Tags: indiehackers, cloudflare, ai, programming · 2026-12-07</div>
-      <h3><a href="./05-2026-creator-api-economics-policy-audit.html">2026 Creator &amp; Micro-API Economics: We Archived 15 Official Policies Verbatim (Medium Ban, X 13.3x URL Tax, Polar MoR)</a></h3>
-      <p>Verbatim audit of 15 official 2026 platform policies across X API v2, Medium, Substack Pangram AI detection, beehiiv, note.com, and Polar.sh MoR plus $0 edge UTM telemetry.</p>
-    </div>
-    <div class="card">
-      <div class="meta">Tags: mcp, ai, cloudflare, programming · 2026-12-07</div>
-      <h3><a href="./04-auditing-22-competitors-killing-6-mcp-tools.html">We Audited 22 Apify Competitors and Killed 6 of Our Own MCP Tools (Real Numbers Inside)</a></h3>
-      <p>Why cumulative run counts lie, how our free Cloudflare Workers cannibalized our paid Actors, and the real numbers behind pivoting to cloud FFmpeg, Tesseract OCR, and flat-rate WebP.</p>
-    </div>
-    <div class="card">
-      <div class="meta">Tags: cloudflare, mcp, architecture, serverless · 2026-12-06</div>
-      <h3><a href="./02-serverless-mcp-factory-zero-cost.html">Shipping 16 Deterministic AI/MCP Tools Across 7 Tracks at $0/Month Edge Infra: Dual-Channel Cloudflare Workers + Apify Standby Architecture &amp; 6 Real Production Pitfalls</a></h3>
-      <p>How we deployed 10 zero-auth Streamable HTTP MCP servers (Official MCP Registry 10/10, Glama A×7/B×3) and Apify Store PPE Actors on Cloudflare Workers Free Tier ($0/mo) and the 6 real bugs we hit.</p>
-    </div>
-    <div class="card">
-      <div class="meta">Tags: seo, security, mcp, webdev · 2026-12-06</div>
-      <h3><a href="./03-ai-readiness-llms-txt-domain-deliverability.html">Auditing /llms.txt, AI Crawler robots.txt Policies, and SPF/DMARC/RDAP Deliverability Directly from Claude Code &amp; Cursor via Free Remote MCP</a></h3>
-      <p>A practical engineering guide to checking Technical SEO, GPTBot/ClaudeBot/PerplexityBot access, /llms.txt readiness, and corporate domain DNS/SPF/DMARC/RDAP hygiene from your AI coding agent or CI pipeline.</p>
-    </div>
-    <div class="card">
-      <div class="meta">Tags: mcp, cloudflare, rag, ai · 2026-12-06</div>
-      <h3><a href="./01-zero-scraping-rag-doc-to-llm-mcp.html">Zero-Scraping Document Preprocessing for RAG: HTML-to-Markdown, Typed Tables, Semantic Chunking &amp; Luhn PII Redaction in 1ms on Cloudflare Workers MCP</a></h3>
-      <p>Why deterministic, zero-dependency RAG preprocessing on Cloudflare Workers Streamable HTTP MCP beats burning LLM tokens or headless browsers on caller-owned HTML, tables, and PII.</p>
-    </div>
+    <header class="site-head">
+      <h1>QuantForge Engineering Notes</h1>
+      <p>Short writeups from building small MCP servers, Cloudflare Workers, and Apify tools—mostly bugs we ran into, primary numbers we pulled, and ideas we ended up dropping.</p>
+      <nav class="top-nav" style="margin-bottom:0">
+        <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Tools Hub</a>
+        <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub Repo</a>
+        <a href="https://apify.com/quantforge_data" rel="noopener">Apify Store</a>
+        <a href="https://dev.to/quantforgedata" rel="noopener">Dev.to</a>
+        <a href="./feed.xml">RSS</a>
+      </nav>
+    </header>
+    <ul class="post-list">
+      <li class="post-item">
+        <div class="post-date">2026-12-07 · indiehackers, cloudflare, ai, programming</div>
+        <h2><a href="./05-2026-creator-api-economics-policy-audit.html">Checking 2026 Creator and Micro-API Platform Rules Before Building</a></h2>
+        <p>We read 15 official 2026 help docs and pricing pages for Medium, X API v2, Substack, note.com, and Polar.sh before building a media funnel. Here is what surprised us.</p>
+      </li>
+      <li class="post-item">
+        <div class="post-date">2026-12-07 · mcp, ai, cloudflare, programming</div>
+        <h2><a href="./04-auditing-22-competitors-killing-6-mcp-tools.html">We Checked 22 Apify Competitors and Shut Down 6 of Our Own MCP Tools</a></h2>
+        <p>Why lifetime run counts are misleading, how our free Cloudflare Workers accidentally cannibalized our paid Actors, and why we pivoted toward FFmpeg, Tesseract OCR, and WebP.</p>
+      </li>
+      <li class="post-item">
+        <div class="post-date">2026-12-06 · seo, security, mcp, webdev</div>
+        <h2><a href="./03-ai-readiness-llms-txt-domain-deliverability.html">Checking llms.txt, AI Crawler Rules, and SPF/DMARC from Your Editor</a></h2>
+        <p>A practical guide to checking technical SEO, GPTBot/ClaudeBot robots.txt policies, /llms.txt, and corporate domain SPF/DMARC/RDAP health via remote MCP or curl.</p>
+      </li>
+      <li class="post-item">
+        <div class="post-date">2026-12-06 · cloudflare, mcp, architecture, serverless</div>
+        <h2><a href="./02-serverless-mcp-factory-zero-cost.html">6 Real Bugs We Hit Running Free Cloudflare Workers + Apify MCP Tools</a></h2>
+        <p>Notes from building dual-channel MCP tools on Cloudflare Workers Free Tier ($0/mo) and Apify Store, and six production bugs we only caught after running live traffic.</p>
+      </li>
+      <li class="post-item">
+        <div class="post-date">2026-12-06 · mcp, cloudflare, rag, ai</div>
+        <h2><a href="./01-zero-scraping-rag-doc-to-llm-mcp.html">Cleaning HTML, Tables, and PII for RAG Without Headless Browsers</a></h2>
+        <p>How we built a zero-dependency Cloudflare Workers MCP tool for HTML-to-Markdown, typed table parsing, heading-aware chunking, and Luhn-checked PII redaction.</p>
+      </li>
+    </ul>
+    <footer class="site-foot">
+      <p>QuantForge Data · <a href="https://quantforge-hub.ryu-7f5.workers.dev/connectors" rel="noopener">MCP Connectors</a> · <a href="./feed.xml">RSS Feed</a></p>
+    </footer>
   </main>
 </body>
 </html>

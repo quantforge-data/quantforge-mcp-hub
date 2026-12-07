@@ -1,92 +1,82 @@
 ---
-title: "We Audited 22 Apify Competitors and Killed 6 of Our Own MCP Tools (Real Numbers Inside)"
+title: "We Checked 22 Apify Competitors and Shut Down 6 of Our Own MCP Tools"
 published: true
-description: "Why cumulative run counts lie, how our free Cloudflare Workers cannibalized our paid Actors, and the real numbers behind pivoting to cloud FFmpeg, Tesseract OCR, and flat-rate WebP."
+description: "Why lifetime run counts are misleading, how our free Cloudflare Workers accidentally cannibalized our paid Actors, and why we pivoted toward FFmpeg, Tesseract OCR, and WebP."
 tags: mcp, ai, cloudflare, programming
 ---
 
-Last week we shipped 16 stateless AI & MCP tools across Cloudflare Workers ($0/mo) and Apify Store. It felt productive—until we stopped looking at vanity metrics and ran a ruthless primary-API audit across **22 direct competitors** and our own production code.
+Last week we shipped 16 small MCP and data tools across Cloudflare Workers ($0/mo) and Apify Store. Shipping fast felt great until we sat down, pulled the public API stats for **22 direct competitors**, and compared them against our own code.
 
-The audit exposed four uncomfortable structural truths. Instead of waiting 30 days on broken unit economics, we immediately froze 6 of our own tools, re-priced 7, capped our free edge sandboxes, and rebuilt around heavy binary workloads that LLMs and edge workers cannot trivially replicate.
+The data poked holes in almost every assumption we started with. Rather than letting weak tools linger for a month, we paused 6 of them right away, adjusted pricing on 7, added sensible free limits to our edge endpoints, and shifted focus to heavier binary workloads that are annoying to set up locally.
 
-Here are the exact numbers, real bugs, and architectural lessons—plus the zero-dependency `npx` bridge and 7 n8n templates you can run today.
+Here is what showed up in the numbers, plus two real FFmpeg 7 bugs we ran into along the way.
 
----
+## 1. Lifetime runs per user can fool you
 
-## 1. The "Cumulative Runs per User" Illusion
+When researching developer marketplaces, it is easy to divide lifetime `totalRuns / totalUsers` and think a high ratio means loyal automated traffic.
 
-When picking niches on developer marketplaces, it is tempting to divide lifetime `totalRuns / totalUsers` and assume a high ratio means sticky automated bot traffic.
+The catch is that lifetime `totalRuns` includes the author's own test loops and platform health checks. When we looked specifically at Apify's external 30-day run stats (`publicActorRunStats30Days`) across 22 tools, the gap between real recurring demand and dead niches was stark:
 
-It doesn't. Lifetime `totalRuns` mixes in the author's own debugging loops and automated platform health checks. When we queried Apify's pure external 30-day metric (`publicActorRunStats30Days`) across 22 competitors, the reality split cleanly into two worlds:
-
-| Category | Benchmark Competitor (Public API) | External 30-Day Runs (`r30`) | 30-Day MAU | `r30 / MAU` | Verdict |
+| Category | Public Benchmark | External 30d Runs (`r30`) | 30d MAU | `r30 / MAU` | Takeaway |
 |---|---|---:|---:|---:|---|
-| **RSS Feed Automation** | `santamaria-automations/rss-feed-reader` | **76,123** | 72 | **1,057.3** | Real recurring cron demand |
-| **Scanned PDF + OCR** | `memo23/pdf-text-extractor` | **22,945** | 143 | **160.5** | Huge demand (15× non-OCR PDF!) |
-| **DNS / WHOIS / RDAP** | `santamaria-automations/domain-whois-dns` | **3,036** | 32 | **94.9** | High-frequency B2B enrichment |
-| **Academic R&D MCP** | `themineworks` (scholarly) | **2,815** | 32 | **88.0** | High WTP ($0.10–$0.2375/call) |
-| **Cloud FFmpeg / Media** | `gazidev` + `whitewalk` (40-actor market) | **1,074+** | 297 (market) | High WTP | **$0.05–$0.25/op**, 11-mo stale leader (89% SR) |
-| **OpenFDA Recalls** | `scrapers_lat/openfda-food-recalls-scraper` | **8** | 4 | 2.0 | **Dead market — Killed** |
-| **U.S. Federal Register** | `pink_comic/federal-register-search` | **3** | 3 | 1.0 | **Dead market — Killed** |
-| **SEC Form 4 Insider** | `ryanclinton/sec-insider-trading` | **10** | 10 | 1.0 | **Dead market — Killed** |
+| **RSS feed parsing** | `santamaria-automations/rss-feed-reader` | **76,123** | 72 | **1,057.3** | Real recurring cron traffic |
+| **PDF + OCR** | `memo23/pdf-text-extractor` | **22,945** | 143 | **160.5** | ~15x higher demand than plain text-only PDF |
+| **DNS / WHOIS / RDAP** | `santamaria-automations/domain-whois-dns` | **3,036** | 32 | **94.9** | Steady B2B enrichment |
+| **Academic research MCP** | `themineworks` | **2,815** | 32 | **88.0** | Strong willingness to pay (`$0.10–$0.2375/call`) |
+| **Cloud FFmpeg / media** | `gazidev` + `whitewalk` (40 tools) | **1,074+** | 297 (category) | High WTP | `$0.05–$0.25/op`; top MCP stale for 11 months (89% SR) |
+| **OpenFDA recalls** | `scrapers_lat/openfda-food-recalls-scraper` | **8** | 4 | 2.0 | Tiny market -> paused |
+| **U.S. Federal Register** | `pink_comic/federal-register-search` | **3** | 3 | 1.0 | Tiny market -> paused |
+| **SEC Form 4 insider** | `ryanclinton/sec-insider-trading` | **10** | 10 | 1.0 | Tiny market -> paused |
 
-We had built three U.S. regulatory wrappers and three lightweight quant/HTML wrappers thinking "official public-domain APIs = easy recurring B2B SaaS." The 30-day external run data proved the demand simply isn't there on developer stores—anyone who needs 60 Federal Register rows just calls `GET api.federalregister.gov` in 10 lines of Python.
+We had built three U.S. government feed wrappers and three light quant/HTML helpers assuming official public APIs would turn into steady automation demand. The 30-day numbers showed why they don't: if someone needs 60 Federal Register items, calling `api.federalregister.gov` directly takes ten lines of Python.
 
-**Action taken:** We immediately paused 6 low-barrier tools (`openfda`, `federal-register`, `sec-form4`, `crypto-perp`, `doc-to-llm`, `quant-arb-risk-calc`), disabled their cron jobs (saving ~72 KV writes/day), and enforced a hard **WIP cap of 8 active products (`1-in-1-out`)**.
+We paused 6 of those tools (`openfda`, `federal-register`, `sec-form4`, `crypto-perp`, `doc-to-llm`, `quant-arb-risk-calc`), turned off their Cloudflare crons (saving ~72 KV writes/day), and capped ourselves at 8 active projects at a time so we aren't spreading attention too thin.
 
----
+## 2. Our free Cloudflare Workers were cannibalizing our paid tools
 
-## 2. How Our Free Cloudflare Workers Cannibalized 100% of Paid Revenue
+Our original plan sounded reasonable: let people try fast, zero-auth MCP endpoints on Cloudflare Workers, then point them to Apify Store for paid batches.
 
-Our original funnel sounded great on paper:
-> *"Give away fast Cloudflare Workers MCP endpoints (`🔓` zero-auth) so developers try them in Claude Code/Cursor, then upgrade to Apify Store for paid batches."*
+Then we diffed our production `worker/index.js` files against the paid Apify `worker_engine.mjs` files. **Five out of seven were byte-for-byte identical**, and the free Workers had no batch caps at all:
 
-When we diffed our production `worker/index.js` against our paid Apify `worker_engine.mjs`, **5 out of 7 were byte-for-byte identical**—and the free Workers had zero rate limits or batch caps!
-- Our free RSS Worker processed **10 feeds / 500 items** at 1ms latency.
-- Our free DNS Worker processed **50 domains per request** in parallel.
-- Our free ETL Worker merged **50 datasets / 10,000 rows** for $0.
+- The free RSS Worker fetched **10 feeds / 500 items** in ~1ms.
+- The free DNS Worker checked **50 domains per call** in parallel.
+- The free ETL Worker merged **50 datasets / 10,000 rows** for free.
 
-Why would any rational engineer pay for a slower cloud container when our own free edge endpoint gave away 100% of the paid capacity?
+Nobody in their right mind is going to pay for a slower container when the free endpoint already gives away the full batch limit.
 
-**Action taken:** Every active free Cloudflare Worker now enforces an explicit **interactive single-unit sandbox cap** (1 feed / 10 items, 1 domain, 1 URL, `<=2` datasets / 100 rows, `<=5` academic papers) and returns a structured **`HTTP 402`** JSON payload with an `upgrade_url` pointing to the batch Apify Actor (or Polar.sh Bearer Pro key for direct API access).
+Now every active free Worker acts as a genuine interactive sandbox (`1 feed / 10 items`, `1 domain`, `<=2 datasets / 100 rows`, `<=5` academic search results) and returns a clear `HTTP 402` JSON response pointing to the paid batch Actor (or a Polar.sh Bearer key for direct API usage on Domain DNS).
 
----
+## 3. Why thin wrappers struggle and heavier binaries hold up better
 
-## 3. Why Thin Wrappers Fail Math—and Heavy Binaries Win
+At `$0.002/batch`, after marketplace fees and compute, net profit is roughly `$0.0015/run`. Making even `$15/mo` takes around 10,000 paid runs.
 
-On a `$0.002/batch` thin wrapper, after marketplace fees and compute overhead, net profit is roughly **`$0.0015/run`**. Reaching even `$15/mo` requires **~10,000 paid runs per month**.
-
-Contrast that with **heavy binary workloads that cannot run on Cloudflare Workers Free** (10ms CPU / 128 MB RAM / no native binaries):
+Workloads that cannot run on Cloudflare Workers Free (10ms CPU limit, 128 MB RAM, no native binaries) have much healthier economics and solve real local-setup headaches:
 
 1. **FFmpeg 7 Cloud Media MCP (`$0.05 / op`)**:
-   - 8 unified tools (`probe_media`, `extract_audio`, `generate_thumbnail`, `extract_keyframes`, `trim_media`, `compress_video`, `transcode_media`, `create_gif`) with strict `shell=False` arg-list validation, fail-closed SSRF blocking across redirects, and **`-map_metadata -1`** automatic GPS/device/author PII stripping.
-   - **Two real FFmpeg 7 (Debian Trixie) bugs we hit in container CI:**
-     1. Single-frame JPEG extraction (`-frames:v 1`) fails with `error code: -22 / exit 234` unless you explicitly pass `-update 1 -pix_fmt yuvj420p -strict -1`.
-     2. `select='gt(scene,0.3)'` exits with code `234` on static clips instead of returning empty—requiring automatic fallback to uniform `fps=` sampling with `-fps_mode vfr`.
-   - Baking `RUN python main.py --self-test` directly into the `Dockerfile` verifies all 7 live binary operations at build time before a single user hits it.
-2. **Scanned PDF + Auto Local Tesseract OCR (`$0.005 / page`)**:
-   - Pure `pypdf` falls flat on scanned PDFs—where competitors with OCR see **15× higher recurring runs**. Adding local PyMuPDF + Tesseract OCR (`ocr_mode: "auto"` on pages with `< 30` chars) inside the 512 MB container keeps fixed infra cost at **$0/mo** with zero external Vision API keys.
-3. **Flat-Rate WebP Optimizer & EXIF GPS Stripper (`$0.004 / image`)**:
-   - Up to 50 images/batch, LANCZOS resizing, pixel-buffer rebuild (`Image.frombytes`) that strips 100% of GPS/EXIF/XMP/ICC tags, and **zero resolution-tier surcharges**.
+   - Handles 8 common operations (`probe_media`, `extract_audio`, `generate_thumbnail`, `extract_keyframes`, `trim_media`, `compress_video`, `transcode_media`, `create_gif`) using `shell=False`, SSRF checks across redirects, and `-map_metadata -1` to strip GPS/device metadata.
+   - **Two real FFmpeg 7 (Debian Trixie) quirks we hit in Docker builds:**
+     1. Single-frame JPEG output (`-frames:v 1`) fails with `error code: -22 / exit 234` unless you explicitly pass `-update 1 -pix_fmt yuvj420p -strict -1`.
+     2. `select='gt(scene,0.3)'` exits with code `234` on static clips instead of returning empty frames, so we added an automatic fallback to uniform `fps=` sampling with `-fps_mode vfr`.
+   - Adding `RUN python main.py --self-test` right inside the `Dockerfile` catches binary regressions at build time.
+2. **Scanned PDF + Local Tesseract OCR (`$0.005 / page`)**:
+   - Plain `pypdf` fails silently on scanned PDFs, while OCR-capable tools see roughly 15x more repeat runs. Pairing PyMuPDF with local Tesseract OCR (`ocr_mode: "auto"` whenever a page has `< 30` text chars) inside a 512 MB container keeps fixed infra cost at `$0/mo` with no external Vision API keys.
+3. **Flat-Rate WebP Optimizer & EXIF Stripper (`$0.004 / image`)**:
+   - Up to 50 images per batch, LANCZOS resizing, pixel-buffer rebuild (`Image.frombytes`) to drop GPS/EXIF/XMP tags cleanly, with flat per-image pricing instead of resolution tiers.
 
----
+## 4. Trying the active MCP tools locally
 
-## 4. Try Our Active MCP Suite in 1 Command (Zero Dependencies)
-
-You don't need to install anything globally or register an API key to test our active Remote MCP servers in Claude Desktop, Cursor, Windsurf, or Claude Code.
-
-### Local Stdio Bridge via `npx` (Node.js 18+, 0 npm dependencies)
+If you want to try the free sandbox endpoints from Claude Desktop, Cursor, Windsurf, or Claude Code, there is a small zero-dependency `npx` stdio bridge in our GitHub repo (Node.js 18+):
 
 ```bash
-# List all 10 built-in QuantForge Remote MCP servers
+# List available servers
 npx -y github:quantforge-data/quantforge-mcp-hub --list
 
-# Connect any stdio MCP client (e.g. Domain DNS/SPF/DMARC or Academic Papers/BibTeX)
+# Connect via stdio bridge
 npx -y github:quantforge-data/quantforge-mcp-hub --server dns-rdap
 npx -y github:quantforge-data/quantforge-mcp-hub --server academic-papers
 ```
 
-### Native Streamable HTTP MCP (Claude Code)
+Or connect directly over Streamable HTTP in Claude Code:
 
 ```bash
 claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
@@ -94,10 +84,6 @@ claude mcp add --transport http academic-papers https://academic-research-papers
 claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp
 ```
 
-### Ready-to-Import n8n Workflows & Resources
+All the configs, runnable examples, and 7 n8n templates live in [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub), and the heavier Apify tools are listed at [apify.com/quantforge_data](https://apify.com/quantforge_data).
 
-- **GitHub Hub & 7 BYOK n8n Templates (Release v1.1.0 — FFmpeg, PDF+OCR, WebP, RSS, DNS/SEO)**: https://github.com/quantforge-data/quantforge-mcp-hub
-- **Interactive Web Hub & Glama Connectors (Grade A×7 / B×3)**: https://quantforge-hub.ryu-7f5.workers.dev
-- **Apify Storefront (Batch & Heavy Binary Cloud Actors — $5/mo Free Apify Credits apply)**: https://apify.com/quantforge_data
-
-If you're building MCP tools or automation Actors right now, stop trusting lifetime run totals and check your free-vs-paid cannibalization boundary first. Happy to share more exact numbers in the comments!
+If you're shipping MCP tools or automation Actors right now, check your 30-day external run benchmarks and your free-vs-paid boundary early. It would have saved us a lot of wasted effort.

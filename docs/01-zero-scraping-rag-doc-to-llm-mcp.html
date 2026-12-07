@@ -3,38 +3,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zero-Scraping Document Preprocessing for RAG: HTML-to-Markdown, Typed Tables, Semantic Chunking &amp; Luhn PII Redaction in 1ms on Cloudflare Workers MCP — QuantForge Data</title>
-  <meta name="description" content="Why deterministic, zero-dependency RAG preprocessing on Cloudflare Workers Streamable HTTP MCP beats burning LLM tokens or headless browsers on caller-owned HTML, tables, and PII.">
+  <title>Cleaning HTML, Tables, and PII for RAG Without Headless Browsers — QuantForge Engineering Notes</title>
+  <meta name="description" content="How we built a zero-dependency Cloudflare Workers MCP tool for HTML-to-Markdown, typed table parsing, heading-aware chunking, and Luhn-checked PII redaction.">
   <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/01-zero-scraping-rag-doc-to-llm-mcp.html">
-  <style>
-:root{--bg:#0b1120;--card:#131c31;--bd:#24324d;--tx:#f1f5f9;--mt:#94a3b8;--ac:#38bdf8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
-main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
-a{color:var(--ac)}h1{font-size:1.9rem;line-height:1.25}h2{margin-top:32px;border-left:4px solid var(--ac);padding-left:10px}
-pre{background:#070b14;border:1px solid var(--bd);border-radius:10px;padding:14px;overflow-x:auto}
-code{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:#7dd3fc}
-blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;background:var(--card);border-radius:6px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
-.meta{color:var(--mt);font-size:.88rem}nav{margin-bottom:24px;font-size:.92rem}
-</style>
+  <link rel="alternate" type="application/rss+xml" title="QuantForge Engineering Notes" href="https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml">
+  <style>:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --code-bg: #f5f5f4;
+  --border: #e7e5e4;
+  --text: #1c1917;
+  --muted: #57534e;
+  --accent: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --surface: #1c1c1a;
+    --code-bg: #232320;
+    --border: #2e2e2a;
+    --text: #ecebe8;
+    --muted: #a1a09a;
+    --accent: #60a5fa;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site-head { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 36px; }
+header.site-head h1 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; }
+header.site-head p { margin: 0 0 14px; color: var(--muted); }
+nav.top-nav { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+nav.top-nav a { color: var(--muted); }
+nav.top-nav a:hover { color: var(--accent); }
+article h1 { font-size: 1.95rem; line-height: 1.28; letter-spacing: -0.02em; margin: 0 0 10px; }
+article h2 { font-size: 1.32rem; margin: 38px 0 12px; letter-spacing: -0.01em; }
+article h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+.cover { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 16px 0 24px; display: block; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 18px 0;
+  line-height: 1.5;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre code { background: none; padding: 0; font-size: 0.84rem; }
+blockquote {
+  border-left: 3px solid var(--border);
+  margin: 18px 0;
+  padding: 4px 16px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+.post-list { list-style: none; padding: 0; margin: 0; }
+.post-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-item:first-child { padding-top: 4px; }
+.post-item h2 { margin: 4px 0 8px; font-size: 1.22rem; line-height: 1.35; }
+.post-item h2 a { color: var(--text); }
+.post-item h2 a:hover { color: var(--accent); }
+.post-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.post-date { font-size: 0.83rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); }</style>
 </head>
 <body>
   <main>
-    <nav><a href="./">← QuantForge Data Hub</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub Repo</a> · <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Live MCP Hub</a> · <a href="https://apify.com/quantforge_data" rel="noopener">Apify Store</a></nav>
+    <nav class="top-nav">
+      <a href="./">← All notes</a>
+      <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
+      <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
+    </nav>
     <article>
-      <div class="meta">QuantForge Data Engineering · Tags: mcp, cloudflare, rag, ai</div>
-      <h1>Zero-Scraping Document Preprocessing for RAG: HTML-to-Markdown, Typed Tables, Semantic Chunking &amp; Luhn PII Redaction in 1ms on Cloudflare Workers MCP</h1>
-      <p>Most RAG pipelines waste time and tokens on the exact same pre-ingestion chores: stripping <code>&lt;nav&gt;</code> and <code>&lt;script&gt;</code> boilerplate out of HTML, turning messy CSV/Markdown/HTML tables into typed JSON, slicing documents into token-budgeted chunks without losing heading context, and scrubbing emails or payment card numbers before text ever hits an LLM prompt or vector database.</p>
-<p>Too often, teams solve those four problems by spinning up a headless browser container, shipping 40 MB of transitive dependencies, or asking an LLM to clean its own input (burning both latency and tokens nondeterministically).</p>
-<p>We built <strong><code>doc-to-llm-markdown-mcp</code></strong> as a <strong>zero-scraping, zero-dependency, stateless Web-Standards JS engine</strong> that runs identically on a free Cloudflare Worker (~1ms cold start, zero auth, zero caller data stored) and on Apify Store as a Standby/Batch MCP Actor (<code>quantforge_data/doc-to-llm-markdown-mcp</code>).</p>
-<ul>
-<li><strong>Live Zero-Auth Streamable HTTP MCP (<code>2025-03-26</code>)</strong>: <code>https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp</code></li>
-<li><strong>Public GitHub Content Hub (Configs, Examples &amp; n8n Templates)</strong>: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">https://github.com/quantforge-data/quantforge-mcp-hub</a></li>
-<li><strong>Hub &amp; Interactive Docs</strong>: <a href="https://quantforge-hub.ryu-7f5.workers.dev/#doc-to-llm-markdown-mcp" rel="noopener">https://quantforge-hub.ryu-7f5.workers.dev/#doc-to-llm-markdown-mcp</a></li>
-<li><strong>Apify Store Batch / Scheduled Actor</strong>: <a href="https://apify.com/quantforge_data/doc-to-llm-markdown-mcp" rel="noopener">https://apify.com/quantforge_data/doc-to-llm-markdown-mcp</a></li>
-</ul>
-<hr>
-<h2>Try It in 10 Seconds (Zero API Keys)</h2>
+      <div class="meta">2026-12-06 · mcp, cloudflare, rag, ai</div>
+      <h1>Cleaning HTML, Tables, and PII for RAG Without Headless Browsers</h1>
+      
+      <p>Most RAG pipelines end up repeating the same four messy prep steps: stripping <code>&lt;nav&gt;</code> and <code>&lt;script&gt;</code> noise out of HTML, turning CSV/Markdown/HTML tables into typed JSON, slicing documents into token-sized chunks without losing heading context, and redacting emails or payment cards before text hits an embedding API.</p>
+<p>Too often, teams solve this by spinning up a headless browser container, bundling 40 MB of dependencies, or paying an LLM to clean its own prompt input.</p>
+<p>We built <strong><code>doc-to-llm-markdown-mcp</code></strong> as a plain, zero-dependency Web-Standards JS utility that runs on a free Cloudflare Worker (~1ms cold start, no login, no stored payloads) and only operates on text you pass in directly—no outbound scraping or <code>fetch()</code> calls.</p>
+<h2>Quick setup (no API key)</h2>
 <h3>Claude Code</h3>
 <pre><code>claude mcp add --transport http doc-to-llm https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp</code></pre>
 <h3>Cursor / Windsurf (<code>.cursor/mcp.json</code>)</h3>
@@ -45,43 +127,41 @@ blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;backgr
     }
   }
 }</code></pre>
-<p>Or test directly with <code>curl</code> via either the REST routes (<code>/v1/*</code>) or JSON-RPC 2.0 (<code>/mcp</code>).</p>
-<hr>
-<h2>Architecture: Zero Outbound Network Calls, Zero Dependencies, 1 MB Guard</h2>
-<p>Every single function in <code>doc-to-llm-markdown-mcp</code> operates <strong>exclusively on caller-supplied text</strong>:</p>
+<p>You can also hit the REST routes (<code>/v1/*</code>) directly with <code>curl</code>.</p>
+<h2>Why zero dependencies and zero outbound <code>fetch()</code></h2>
+<p>Every tool in <code>doc-to-llm-markdown-mcp</code> works strictly on caller-supplied text:</p>
 <ul>
-<li><strong>Zero outbound <code>fetch()</code> calls</strong>: zero scraping ToS risk, zero SSRF surface, zero upstream fragility.</li>
-<li><strong>Zero npm runtime dependencies</strong>: uses only built-in Web Standards (<code>TextEncoder</code>, <code>URL</code>, <code>crypto.subtle.digest(&#x27;SHA-256&#x27;, ...)</code>).</li>
-<li><strong>1 MB stateless request guard</strong>: protects Worker memory/CPU (<code>10ms</code> CPU budget on Cloudflare Workers Free Tier).</li>
-<li><strong>Zero persistence (<code>pii_stored: false</code>)</strong>: request payloads are processed in-memory and discarded immediately.</li>
+<li><strong>Zero outbound network calls</strong>: no scraping ToS headaches, no SSRF attack surface, and no upstream timeouts.</li>
+<li><strong>Zero npm dependencies</strong>: uses built-in Web Standards (<code>TextEncoder</code>, <code>URL</code>, <code>crypto.subtle.digest(&#x27;SHA-256&#x27;, ...)</code>).</li>
+<li><strong>1 MB payload cap</strong>: stays comfortably inside Cloudflare Workers Free Tier&#x27;s <code>10ms</code> CPU budget.</li>
+<li><strong>No persistence</strong>: inputs are processed in memory and discarded.</li>
 </ul>
-<hr>
-<h2>Walkthrough of the 4 Deterministic Tools</h2>
+<h2>Walkthrough of the 4 tools</h2>
 <h3>1. <code>html_to_llm_markdown</code> (<code>POST /v1/html-to-markdown</code>)</h3>
-<p>Removes <code>&lt;head&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, <code>&lt;noscript&gt;</code>, <code>&lt;svg&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;template&gt;</code>—plus <code>&lt;nav&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;aside&gt;</code> when <code>strip_nav: true</code>—while preserving <code>&lt;pre&gt;</code> code blocks using sentinel placeholders so whitespace normalization never corrupts code indentation. HTML <code>&lt;table&gt;</code> elements are extracted both inline as Markdown pipe tables and separately as structured JSON objects.</p>
+<p>Strips <code>&lt;head&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, <code>&lt;noscript&gt;</code>, <code>&lt;svg&gt;</code>, <code>&lt;iframe&gt;</code>, and <code>&lt;template&gt;</code> (plus <code>&lt;nav&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;aside&gt;</code> when <code>strip_nav: true</code>) while protecting <code>&lt;pre&gt;</code> code blocks with placeholders so whitespace cleanup doesn&#x27;t break indentation. HTML <code>&lt;table&gt;</code> elements are emitted both inline as Markdown tables and separately as structured JSON.</p>
 <pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/html-to-markdown&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
-    &quot;html&quot;: &quot;&lt;nav&gt;Skip Me&lt;/nav&gt;&lt;article&gt;&lt;h1&gt;Q4 Engineering Update&lt;/h1&gt;&lt;p&gt;Deterministic &lt;strong&gt;RAG&lt;/strong&gt; preprocessing.&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Metric&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cold Start&lt;/td&gt;&lt;td&gt;1ms&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/article&gt;&quot;,
+    &quot;html&quot;: &quot;&lt;nav&gt;Skip Me&lt;/nav&gt;&lt;article&gt;&lt;h1&gt;Q4 Engineering Update&lt;/h1&gt;&lt;p&gt;Clean &lt;strong&gt;RAG&lt;/strong&gt; preprocessing.&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Metric&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cold Start&lt;/td&gt;&lt;td&gt;1ms&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/article&gt;&quot;,
     &quot;strip_nav&quot;: true,
     &quot;include_links&quot;: true
   }&#x27;</code></pre>
-<p>Key fields returned under <code>data</code>:</p>
+<p>Returned fields under <code>data</code>:</p>
 <ul>
 <li><code>title</code>, <code>markdown</code>, <code>headings</code> (<code>[{ level, text }]</code>), <code>tables</code>, <code>links</code> (deduplicated)</li>
 <li><code>stats</code>: <code>input_bytes</code>, <code>output_bytes</code>, <code>compression_ratio</code>, <code>estimated_tokens</code>, <code>headings_count</code>, <code>tables_count</code>, <code>links_count</code>, <code>content_sha256</code></li>
 </ul>
 <h3>2. <code>table_to_structured_json</code> (<code>POST /v1/table-to-json</code>)</h3>
-<p>Auto-detects <code>csv</code>, <code>tsv</code>, <code>markdown</code>, or <code>html</code> (<code>format: &quot;auto&quot;</code>), parses quoted RFC 4180 CSV fields cleanly, deduplicates duplicate column headers (<code>price</code>, <code>price_2</code>), infers scalar types (<code>integer</code>, <code>number</code>, <code>boolean</code>, <code>null</code>, <code>string</code>), and emits per-column completeness statistics (<code>null_count</code>, <code>completeness_ratio</code>).</p>
+<p>Auto-detects <code>csv</code>, <code>tsv</code>, <code>markdown</code>, or <code>html</code> (<code>format: &quot;auto&quot;</code>), handles quoted RFC 4180 CSV fields, disambiguates duplicate column headers (<code>price</code>, <code>price_2</code>), infers scalar types (<code>integer</code>, <code>number</code>, <code>boolean</code>, <code>null</code>, <code>string</code>), and reports per-column <code>null_count</code> and <code>completeness_ratio</code>.</p>
 <pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/table-to-json&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
-    &quot;content&quot;: &quot;| service | price_per_1k | pii_excluded |\n| --- | --- | --- |\n| doc-to-llm | 2.00 | true |\n| rss-digest | 1.00 | true |&quot;,
+    &quot;content&quot;: &quot;| service | price_per_1k | pii_excluded |\n| --- | --- | --- |\n| doc-to-llm | 2.00 | true |\n| rss-digest | 1.50 | true |&quot;,
     &quot;format&quot;: &quot;auto&quot;,
     &quot;infer_types&quot;: true
   }&#x27;</code></pre>
 <h3>3. <code>rag_semantic_chunker</code> (<code>POST /v1/rag-chunk</code>)</h3>
-<p>Naive fixed-character splitting destroys Markdown section hierarchy and leaves vector chunks orphaned from the heading they belong to. <code>rag_semantic_chunker</code> maintains a live heading stack (<code>#</code>..<code>######</code>), splits at heading boundaries when <code>preserve_headings: true</code>, attaches <code>heading_path</code> breadcrumbs to every chunk, carries configurable <code>overlap_tokens</code> across paragraph boundaries, hard-splits oversized paragraphs on word boundaries, and computes a deterministic WebCrypto <code>sha256</code> per chunk for vector-DB deduplication.</p>
+<p>Fixed-character splitting tends to slice right through Markdown sections and separate chunks from their headings. <code>rag_semantic_chunker</code> tracks a live heading stack (<code>#</code>..<code>######</code>), splits on heading boundaries when <code>preserve_headings: true</code>, attaches <code>heading_path</code> breadcrumbs to each chunk, carries <code>overlap_tokens</code> across paragraphs, splits oversized paragraphs on word boundaries, and attaches a WebCrypto <code>sha256</code> per chunk for deduplication.</p>
 <pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/rag-chunk&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
@@ -91,16 +171,16 @@ blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;backgr
     &quot;preserve_headings&quot;: true
   }&#x27;</code></pre>
 <h3>4. <code>pii_redactor_audit</code> (<code>POST /v1/redact-pii</code>)</h3>
-<p>Before text reaches a third-party embedding API or LLM context window, <code>pii_redactor_audit</code> deterministically redacts 5 categories (<code>email</code>, <code>phone</code>, <code>ssn</code>, <code>credit_card</code>, <code>ipv4</code>) using either <code>[REDACTED_EMAIL]</code> (<code>placeholder_style: &quot;bracket&quot;</code>) or <code>***</code> (<code>placeholder_style: &quot;mask&quot;</code>).</p>
-<p>One subtle detail that cuts false positives dramatically: <strong>credit card candidates (<code>13–19</code> digits with optional spaces/hyphens) are verified with the Luhn checksum algorithm</strong> before redacting. That way a random 16-digit internal order ID or tracking number isn&#x27;t mangled, while actual payment card numbers are caught.</p>
-<p>Equally important: the audit output returns <strong>only</strong> <code>redacted_text</code>, <code>pii_detected</code>, <code>total_redactions</code>, <code>counts_by_category</code>, and <code>redacted_sha256</code>—it <strong>never echoes the raw matched PII values back into logs</strong>.</p>
+<p>Redacts five common PII categories (<code>email</code>, <code>phone</code>, <code>ssn</code>, <code>credit_card</code>, <code>ipv4</code>) using either <code>[REDACTED_EMAIL]</code> (<code>placeholder_style: &quot;bracket&quot;</code>) or <code>***</code> (<code>placeholder_style: &quot;mask&quot;</code>).</p>
+<p>One small detail that cuts down false positives: <strong>13–19 digit card candidates are verified with the Luhn checksum</strong> before redacting. That way random 16-digit order IDs or tracking numbers stay intact while real payment cards get scrubbed.</p>
+<p>The response also never echoes matched raw values back into logs; it only returns <code>redacted_text</code>, <code>pii_detected</code>, <code>total_redactions</code>, <code>counts_by_category</code>, and <code>redacted_sha256</code>.</p>
 <pre><code>curl -sS -X POST &quot;https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/v1/redact-pii&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{
     &quot;text&quot;: &quot;Contact ops@example.com or 415-555-0199 from 198.51.100.42 (test card 4111-1111-1111-1111, order 9999-8888-7777-6661).&quot;,
     &quot;placeholder_style&quot;: &quot;bracket&quot;
   }&#x27;</code></pre>
-<p>Response shape:</p>
+<p>Response:</p>
 <pre><code>{
   &quot;ok&quot;: true,
   &quot;data&quot;: {
@@ -117,11 +197,13 @@ blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;backgr
     &quot;redacted_sha256&quot;: &quot;...&quot;
   }
 }</code></pre>
-<hr>
-<h2>Dual-Channel: Free Edge MCP vs. Apify Store Batch Actor</h2>
-<p>The exact same zero-dependency engine runs in two places: 1. <strong>Cloudflare Workers (<code>https://doc-to-llm-markdown-mcp.ryu-7f5.workers.dev/mcp</code>)</strong>: Free, zero-auth Streamable HTTP MCP and REST for interactive Claude Code / Cursor sessions and lightweight API calls. 2. <strong>Apify Store (<code>quantforge_data/doc-to-llm-markdown-mcp</code>)</strong>: Packaged as a <code>256 MB</code>, <code>LIMITED_PERMISSIONS</code> Standby MCP &amp; Batch Actor (<code>$0.002 / call</code>, i.e., <code>$2.00 / 1,000 calls</code> with BRONZE/SILVER/GOLD volume discounts) when you need Apify Dataset persistence, scheduled jobs, n8n/Make connectors, or audit logs.</p>
-<p>If you test <code>doc-to-llm-markdown-mcp</code> against gnarly HTML tables or Markdown edge cases in your RAG pipeline, drop an example in the comments—we&#x27;d love to harden the parser against real-world inputs.</p>
+<h2>Source &amp; examples</h2>
+<p>All MCP configs, <code>curl</code>/Python/Node snippets, and our newer PDF + Tesseract OCR and FFmpeg tools are linked from <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a> and <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">quantforge-hub.ryu-7f5.workers.dev</a>.</p>
+<p>If you run into gnarly HTML tables or Markdown edge cases in your RAG pipeline, drop an example in the comments—we&#x27;re always looking for real inputs to test against.</p>
     </article>
+    <footer class="site-foot">
+      <p><a href="./">← Back to all notes</a> · <a href="./feed.xml">RSS</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">quantforge-mcp-hub</a></p>
+    </footer>
   </main>
 </body>
 </html>

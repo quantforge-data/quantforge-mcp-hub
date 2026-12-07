@@ -3,46 +3,152 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>2026 Creator &amp; Micro-API Economics: Verbatim Audit of 15 Official Policies</title>
-  <meta name="description" content="Verbatim audit of 15 official 2026 platform policies across X API v2, Medium, Substack Pangram AI detection, beehiiv, note.com, and Polar.sh MoR.">
+  <title>Checking 2026 Creator and Micro-API Platform Rules Before Building — QuantForge Engineering Notes</title>
+  <meta name="description" content="We read 15 official 2026 help docs and pricing pages for Medium, X API v2, Substack, note.com, and Polar.sh before building a media funnel. Here is what surprised us.">
   <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/05-2026-creator-api-economics-policy-audit.html">
-  <style>
-:root{--bg:#0b1120;--card:#131c31;--bd:#24324d;--tx:#f1f5f9;--mt:#94a3b8;--ac:#38bdf8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
-main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
-a{color:var(--ac)}h1{font-size:1.85rem;line-height:1.25}h2{margin-top:32px;border-left:4px solid var(--ac);padding-left:10px}
-table{width:100%;border-collapse:collapse;background:var(--card);margin:14px 0}th,td{border-bottom:1px solid var(--bd);padding:9px 11px;text-align:left;font-size:.9rem}
-code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;color:#7dd3fc}
-img{max-width:100%;border-radius:10px;border:1px solid var(--bd);margin:14px 0}
-  </style>
+  <link rel="alternate" type="application/rss+xml" title="QuantForge Engineering Notes" href="https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml">
+  <style>:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --code-bg: #f5f5f4;
+  --border: #e7e5e4;
+  --text: #1c1917;
+  --muted: #57534e;
+  --accent: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --surface: #1c1c1a;
+    --code-bg: #232320;
+    --border: #2e2e2a;
+    --text: #ecebe8;
+    --muted: #a1a09a;
+    --accent: #60a5fa;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site-head { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 36px; }
+header.site-head h1 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; }
+header.site-head p { margin: 0 0 14px; color: var(--muted); }
+nav.top-nav { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+nav.top-nav a { color: var(--muted); }
+nav.top-nav a:hover { color: var(--accent); }
+article h1 { font-size: 1.95rem; line-height: 1.28; letter-spacing: -0.02em; margin: 0 0 10px; }
+article h2 { font-size: 1.32rem; margin: 38px 0 12px; letter-spacing: -0.01em; }
+article h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+.cover { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 16px 0 24px; display: block; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 18px 0;
+  line-height: 1.5;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre code { background: none; padding: 0; font-size: 0.84rem; }
+blockquote {
+  border-left: 3px solid var(--border);
+  margin: 18px 0;
+  padding: 4px 16px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+.post-list { list-style: none; padding: 0; margin: 0; }
+.post-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-item:first-child { padding-top: 4px; }
+.post-item h2 { margin: 4px 0 8px; font-size: 1.22rem; line-height: 1.35; }
+.post-item h2 a { color: var(--text); }
+.post-item h2 a:hover { color: var(--accent); }
+.post-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.post-date { font-size: 0.83rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); }</style>
 </head>
 <body>
   <main>
-    <p><a href="./">← All QuantForge Guides</a> · <a href="https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=art5">Live Public Lab</a> · <a href="https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=github_pages&amp;utm_campaign=art5_kit">$19 Hardening Kit</a></p>
-    <h1>2026 Creator &amp; Micro-API Economics: We Archived 15 Official Policies Verbatim</h1>
-    <p><em>Transparency ("How I make this"): Compiled from live factory telemetry and 15 verbatim official policy documents archived 2026-12-07 with AI assistance, verified by the human editor-in-chief.</em></p>
-    <img src="https://raw.githubusercontent.com/quantforge-data/quantforge-mcp-hub/main/assets/cover_devto_05_creator_economics_1200x675.png" alt="2026 Indie API and Creator Media Take-Rate Audit">
-    <h2>1. Medium Partner Program: Permanent Non-Appealable Ban for AI Paywalls</h2>
-    <p>Medium explicitly prohibits paywalling AI-generated writing whether disclosed or not, stating: <em>"Removal from the Partner Program is permanent. There is no appeals process."</em></p>
-    <h2>2. X API v2: Free Tier Removed &amp; 13.3x URL Tax</h2>
-    <p>Per <code>docs.x.com/x-api/getting-started/pricing.md</code>, creating a text post costs <code>$0.015</code> while creating a post with a URL costs <strong><code>$0.200</code></strong> (13.3x). Use browser scheduling ($0) and zero links/bare domains in main posts.</p>
-    <h2>3. 2026 Net Creator Take Rate ($300/mo Baseline)</h2>
-    <table>
-      <thead><tr><th>Platform</th><th>Net Retained</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>Polar.sh MoR (US / EU+VAT)</td><td><strong>90.2% – 93.3%</strong></td><td>$0 Starter; global VAT MoR; License Keys API</td></tr>
-        <tr><td>note.com (JP Credit Card)</td><td><strong>85.5%</strong></td><td>$0 fixed; Tokushoho mediation</td></tr>
-        <tr><td>Substack Paid</td><td><strong>84.4%</strong></td><td>$0 fixed; Pangram AI detection active (July 2026+)</td></tr>
-        <tr><td>Apify Store PPE</td><td><strong>~77.0%</strong></td><td>Best for micro-events ($0.004–$0.05); pin 256MB</td></tr>
-        <tr><td>RapidAPI Hub</td><td><strong>~71.5%</strong></td><td>25% + PayPal fees + ~2-month payout lag</td></tr>
-      </tbody>
-    </table>
-    <h2>4. Live $0 Edge Telemetry &amp; Exclusive Engineering Kit</h2>
-    <ul>
-      <li><a href="https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=art5_lab">QuantForge Public Lab (EN Telemetry)</a></li>
-      <li><a href="https://quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json">Live PII-Free Aggregated UTM JSON</a></li>
-      <li><a href="https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=github_pages&amp;utm_campaign=art5_kit">$19 Zero-Cost AI/MCP Factory Hardening Kit (0% overlap with MIT Hub)</a></li>
-    </ul>
+    <nav class="top-nav">
+      <a href="./">← All notes</a>
+      <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
+      <a href="https://quantforge-hub.ryu-7f5.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
+    </nav>
+    <article>
+      <div class="meta">2026-12-07 · indiehackers, cloudflare, ai, programming</div>
+      <h1>Checking 2026 Creator and Micro-API Platform Rules Before Building</h1>
+      <img class="cover" src="https://raw.githubusercontent.com/quantforge-data/quantforge-mcp-hub/main/assets/cover_devto_05_creator_economics_1200x675.png" alt="Checking 2026 Creator and Micro-API Platform Rules Before Building">
+      <p>A lot of advice floating around about indie developer marketing and creator monetization is quietly two years out of date. People still repeat the same playbook: hook up an automated X account on the free API tier, syndicate technical posts onto Medium&#x27;s Partner Program, and funnel traffic back to your tools.</p>
+<p>Before spending time wiring up a content workflow alongside our small MCP and API tools, we decided to stop relying on memory and actually read the current official docs. On December 7, 2026, we pulled 15 primary pricing and policy pages across X, Medium, Substack, beehiiv, note.com, Zenn, and Polar.sh.</p>
+<p>Four details in those official pages immediately changed our plans.</p>
+<h2>1. Medium&#x27;s Partner Program bans AI-assisted paywalled posts permanently</h2>
+<p>Medium updated its <em>Artificial Intelligence (AI) Content Policy</em> on December 2, 2026, and its <em>Revocation from the Medium Partner Program</em> policy on November 11, 2026. The wording leaves very little ambiguity:</p>
+<ul>
+<li>AI-generated writing is not allowed behind the Partner Program paywall, <strong>even if you disclose it</strong>.</li>
+<li>Undisclosed AI-assisted stories are limited to &quot;Network Only&quot; distribution, meaning no broader feed discovery.</li>
+<li>If you trip the rule, the penalty is stated plainly: <em>&quot;Removal from the Partner Program is permanent. There is no appeals process.&quot;</em></li>
+</ul>
+<p>If you use LLMs anywhere in your drafting or editing loop, building a subscription strategy on Medium&#x27;s paywall is a dead end. We took Medium paywalling completely off the table.</p>
+<h2>2. X API v2 dropped its free tier and prices link posts at 13.3x</h2>
+<p>According to X&#x27;s current developer pricing page (<code>docs.x.com/x-api/getting-started/pricing.md</code>), the old free monthly posting tier is gone. Everything runs on prepaid pay-per-use credits, and the per-request pricing is wild:</p>
+<table><thead><tr><th>X API v2 Endpoint</th><th>Official 2026 Price</th></tr></thead><tbody><tr><td>Free monthly tier</td><td>Removed (prepaid credits only)</td></tr><tr><td><code>Post: Create</code> (text or media)</td><td><code>$0.015</code> / request</td></tr><tr><td><code>Post: Create</code> (post with a URL)</td><td><strong><code>$0.200</code> / request (13.3x)</strong></td></tr><tr><td><code>Posts: Read</code></td><td><code>$0.005</code> / resource</td></tr><tr><td>Owned reads (<code>GET /2/users/{id}/tweets</code>)</td><td><code>$0.001</code> / resource</td></tr></tbody></table>
+<p>Even before you worry about feed algorithms downranking external links, the API itself charges 13.3 times more just to include a URL in a post.</p>
+<p>Our takeaway was simple: don&#x27;t pay API credits to spam automated link tweets. If we post on X at all, we write plain notes manually or via browser scheduling ($0), keep links out of the main post, and put any reference link in a reply or bio.</p>
+<h2>3. Substack&#x27;s AI detection and actual take-home math across platforms</h2>
+<p>Since July 21, 2026, Substack has integrated <strong>Pangram</strong> AI text scanning on posts and notes. Readers can turn on a setting that badges posts flagged as 100% AI-generated, while creators can fill out a short &quot;How I make this&quot; note inside publication settings explaining their workflow.</p>
+<p>That lines up with what most developers already feel anyway: generic AI essays are noise, and nobody wants to read them. The only thing worth publishing is concrete work people can verify, such as real benchmarks, broken edge cases, actual code, and direct links to primary docs.</p>
+<p>We also ran the fee math across six platforms using a modest <code>$300/mo</code> baseline (<code>$30 × 10</code> paid customers) straight from the official pricing tables:</p>
+<table><thead><tr><th>Platform</th><th>Monthly Fixed Fee</th><th>Net Take-Home (at <code>$300/mo</code>)</th><th>Practical Tradeoff</th></tr></thead><tbody><tr><td><strong>Polar.sh</strong> (US card)</td><td><code>$0</code></td><td><strong>93.3%</strong> (<code>5% + $0.50</code>)</td><td>Acts as Merchant of Record (handles global VAT/tax), supports Japan payouts, includes License Keys API</td></tr><tr><td><strong>Polar.sh</strong> (EU + 25% VAT)</td><td><code>$0</code></td><td><strong>90.2%</strong></td><td>Still keeps more than marketplaces while offloading tax compliance</td></tr><tr><td><strong>note.com</strong> (JP credit card)</td><td><code>$0</code></td><td><strong>85.5%</strong> (<code>5%</code> + <code>10%</code>)</td><td>Best fit for Japanese readers; handles Tokushoho seller mediation</td></tr><tr><td><strong>Substack Paid</strong></td><td><code>$0</code></td><td><strong>84.4%</strong> (<code>10%</code> + Stripe <code>2.9%+$0.30</code> + <code>0.7%</code>)</td><td>Owned email list; worth switching to beehiiv Lite (<code>$49/mo</code>, <code>0%</code> cut) once revenue passes <code>~$500/mo</code></td></tr><tr><td><strong>Apify Store</strong> (Pay-Per-Event)</td><td><code>$0</code></td><td><strong>~77.0%</strong> (<code>20%</code> + compute)</td><td>Great for tiny sub-cent usage (<code>$0.004–$0.05/event</code>), provided you pin container memory to <code>256 MB</code></td></tr><tr><td><strong>RapidAPI Hub</strong></td><td><code>$0</code></td><td><strong>~71.5%</strong> (<code>25%</code> + PayPal fees)</td><td>Thin margin and roughly a two-month payout lag</td></tr></tbody></table>
+<h2>4. Measuring clicks on Cloudflare Workers without tracking users</h2>
+<p>If you write technical notes across Dev.to, GitHub Pages, and your own site, it helps to know whether anyone actually clicks through, without dropping heavy analytics scripts or storing IP addresses.</p>
+<p>We added a tiny counter to our existing Cloudflare Worker (<code>quantforge-hub</code>) backed by free Workers KV. It only increments aggregated counts for <code>utm_source</code>, <code>utm_campaign</code>, and page path, caps itself at 120 KV writes/day (well under the 1,000/day free limit), and stores zero IPs or personal data. You can see the raw output live at <a href="https://quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json" rel="noopener">quantforge-hub.ryu-7f5.workers.dev/lab/metrics.json</a>.</p>
+<p>If you want to browse the full comparison notes or the starter kit we put together from these experiments:</p>
+<ul>
+<li>Notes &amp; tables: <a href="https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=devto_en&amp;utm_campaign=art5_2026_media" rel="noopener">quantforge-hub.ryu-7f5.workers.dev/lab</a> (<a href="https://quantforge-hub.ryu-7f5.workers.dev/lab/ja?utm_source=devto_en&amp;utm_campaign=art5_2026_media_ja" rel="noopener">Japanese summary</a>)</li>
+<li>Free MIT repo (MCP configs &amp; n8n workflows): <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a></li>
+<li>Paid engineering starter kit (<code>$19</code>, raw CSV/JSON &amp; middleware): <a href="https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=devto_en&amp;utm_campaign=art5_kit" rel="noopener">quantforge-hub.ryu-7f5.workers.dev/kit</a></li>
+</ul>
+<hr>
+<p><em>Note: All policy and fee numbers above were checked directly against official documentation on Dec 7, 2026. We use AI tools to help draft and organize these writeups, and verify the figures and code ourselves. Nothing here is legal or financial advice.</em></p>
+    </article>
+    <footer class="site-foot">
+      <p><a href="./">← Back to all notes</a> · <a href="./feed.xml">RSS</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">quantforge-mcp-hub</a></p>
+    </footer>
   </main>
 </body>
 </html>
