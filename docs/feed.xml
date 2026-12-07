@@ -3,7 +3,7 @@
 <channel>
   <title>QuantForge Data Engineering</title>
   <link>https://quantforge-data.github.io/quantforge-mcp-hub/</link>
-  <description>Zero-auth Streamable HTTP MCP servers, Cloudflare Workers engineering, and BYOK n8n templates.</description>
+  <description>Cloud FFmpeg/OCR Apify Actors, zero-auth Streamable HTTP MCP sandboxes, Cloudflare Workers engineering, and 7 BYOK n8n templates.</description>
   <item>
     <title>2026 Creator &amp; Micro-API Economics: We Archived 15 Official Policies Verbatim (Medium Ban, X 13.3x URL Tax, Polar MoR)</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/05-2026-creator-api-economics-policy-audit.html</link>
@@ -11,22 +11,28 @@
     <description>Verbatim audit of 15 official 2026 platform policies across X API v2, Medium, Substack Pangram AI detection, beehiiv, note.com, and Polar.sh MoR plus $0 edge UTM telemetry.</description>
   </item>
   <item>
-    <title>Zero-Scraping Document Preprocessing for RAG: HTML-to-Markdown, Typed Tables, Semantic Chunking &amp; Luhn PII Redaction in 1ms on Cloudflare Workers MCP</title>
-    <link>https://quantforge-data.github.io/quantforge-mcp-hub/01-zero-scraping-rag-doc-to-llm-mcp.html</link>
-    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/01-zero-scraping-rag-doc-to-llm-mcp.html</guid>
-    <description>Why deterministic, zero-dependency RAG preprocessing on Cloudflare Workers Streamable HTTP MCP beats burning LLM tokens or headless browsers on caller-owned HTML, tables, and PII.</description>
+    <title>We Audited 22 Apify Competitors and Killed 6 of Our Own MCP Tools (Real Numbers Inside)</title>
+    <link>https://quantforge-data.github.io/quantforge-mcp-hub/04-auditing-22-competitors-killing-6-mcp-tools.html</link>
+    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/04-auditing-22-competitors-killing-6-mcp-tools.html</guid>
+    <description>Why cumulative run counts lie, how our free Cloudflare Workers cannibalized our paid Actors, and the real numbers behind pivoting to cloud FFmpeg, Tesseract OCR, and flat-rate WebP.</description>
   </item>
   <item>
     <title>Shipping 16 Deterministic AI/MCP Tools Across 7 Tracks at $0/Month Edge Infra: Dual-Channel Cloudflare Workers + Apify Standby Architecture &amp; 6 Real Production Pitfalls</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/02-serverless-mcp-factory-zero-cost.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/02-serverless-mcp-factory-zero-cost.html</guid>
-    <description>How we deployed 10 zero-auth Streamable HTTP MCP servers (Official MCP Registry 10/10, Glama A×7/B×3) and 15 Apify Store PPE Actors on Cloudflare Workers Free Tier ($0/mo) and the 6 real bugs we hit.</description>
+    <description>How we deployed 10 zero-auth Streamable HTTP MCP servers (Official MCP Registry 10/10, Glama A×7/B×3) and Apify Store PPE Actors on Cloudflare Workers Free Tier ($0/mo) and the 6 real bugs we hit.</description>
   </item>
   <item>
     <title>Auditing /llms.txt, AI Crawler robots.txt Policies, and SPF/DMARC/RDAP Deliverability Directly from Claude Code &amp; Cursor via Free Remote MCP</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/03-ai-readiness-llms-txt-domain-deliverability.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/03-ai-readiness-llms-txt-domain-deliverability.html</guid>
     <description>A practical engineering guide to checking Technical SEO, GPTBot/ClaudeBot/PerplexityBot access, /llms.txt readiness, and corporate domain DNS/SPF/DMARC/RDAP hygiene from your AI coding agent or CI pipeline.</description>
+  </item>
+  <item>
+    <title>Zero-Scraping Document Preprocessing for RAG: HTML-to-Markdown, Typed Tables, Semantic Chunking &amp; Luhn PII Redaction in 1ms on Cloudflare Workers MCP</title>
+    <link>https://quantforge-data.github.io/quantforge-mcp-hub/01-zero-scraping-rag-doc-to-llm-mcp.html</link>
+    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/01-zero-scraping-rag-doc-to-llm-mcp.html</guid>
+    <description>Why deterministic, zero-dependency RAG preprocessing on Cloudflare Workers Streamable HTTP MCP beats burning LLM tokens or headless browsers on caller-owned HTML, tables, and PII.</description>
   </item>
 </channel>
 </rss>

@@ -18,7 +18,7 @@ Seven production-ready n8n workflow JSON templates built to meet **n8n Creator H
 | **06** | [`06_scanned_pdf_ocr_to_rag_markdown.json`](./06_scanned_pdf_ocr_to_rag_markdown.json) | Webhook | `quantforge_data/pdf-to-llm-markdown-extractor` (PyMuPDF + Auto Tesseract OCR) | **$0.005 / page** (`$5 / 1,000 pages`) | `$0.00475` / `$0.00425` / `$0.004` |
 | **07** | [`07_ecommerce_image_webp_exif_stripper.json`](./07_ecommerce_image_webp_exif_stripper.json) | Webhook | `quantforge_data/image-webp-resize-exif-optimizer` (Flat WebP + GPS EXIF strip) | **$0.004 / image** (`$4 / 1,000 images`) | `$0.0038` / `$0.0034` / `$0.0032` |
 | **01** | [`01_rss_ai_digest_to_slack.json`](./01_rss_ai_digest_to_slack.json) | Daily (24h) | `rss-atom-ai-digest-reader` (Free sandbox: 1 feed/10 items; Apify batch: up to 500 items) | **$0.0015 / item** (`$1.50 / 1,000 items`) | `$1.425` / `$1.275` / `$1.20` |
-| **04** | [`04_domain_deliverability_and_seo_llms_audit.json`](./04_domain_deliverability_and_seo_llms_audit.json) | Weekly | `domain-dns-rdap-deliverability-auditor` + `website-seo-llms-sitemap-auditor` | **$0.003 / domain** + **$0.025 / site** | `-5%` / `-15%` / `-20%` |
+| **04** | [`04_domain_deliverability_and_seo_llms_audit.json`](./04_domain_deliverability_and_seo_llms_audit.json) | Weekly | `domain-dns-rdap-deliverability-auditor` (Active Class II; optional SEO compat node) | **$0.003 / domain** (`$3 / 1,000 domains`) | `$2.85` / `$2.55` / `$2.40` |
 
 ### Additional Regulatory & CRM Templates
 

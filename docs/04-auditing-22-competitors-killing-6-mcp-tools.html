@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>We Audited 22 Apify Competitors and Killed 6 of Our Own MCP Tools (Real Numbers Inside) — QuantForge Data</title>
+  <meta name="description" content="Why cumulative run counts lie, how our free Cloudflare Workers cannibalized our paid Actors, and the real numbers behind pivoting to cloud FFmpeg, Tesseract OCR, and flat-rate WebP.">
+  <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/04-auditing-22-competitors-killing-6-mcp-tools.html">
+  <style>
+:root{--bg:#0b1120;--card:#131c31;--bd:#24324d;--tx:#f1f5f9;--mt:#94a3b8;--ac:#38bdf8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
+a{color:var(--ac)}h1{font-size:1.85rem;line-height:1.25}h2{margin-top:32px;border-left:4px solid var(--ac);padding-left:10px}
+pre{background:#070b14;border:1px solid var(--bd);border-radius:10px;padding:14px;overflow-x:auto}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;color:#7dd3fc}
+blockquote{border-left:3px solid var(--ac);margin:14px 0;padding:6px 14px;background:var(--card);border-radius:6px}
+table{width:100%;border-collapse:collapse;background:var(--card);margin:14px 0}th,td{border-bottom:1px solid var(--bd);padding:9px 11px;text-align:left;font-size:.9rem}
+img{max-width:100%;border-radius:10px;border:1px solid var(--bd);margin:14px 0}
+.meta{color:var(--mt);font-size:.88rem}nav{margin-bottom:24px;font-size:.92rem}
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="./">← All QuantForge Guides</a> · <a href="https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=art4_lab" rel="noopener">Live Public Lab</a> · <a href="https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=github_pages&amp;utm_campaign=art4_kit" rel="noopener">$19 Hardening Kit</a> · <a href="https://apify.com/quantforge_data" rel="noopener">Apify Store</a></nav>
+    <article>
+      <div class="meta">QuantForge Data Engineering · Tags: mcp, ai, cloudflare, programming · 2026-12-07</div>
+      <h1>We Audited 22 Apify Competitors and Killed 6 of Our Own MCP Tools (Real Numbers Inside)</h1>
+      <img src="https://raw.githubusercontent.com/quantforge-data/quantforge-mcp-hub/main/assets/cover_devto_04_audit_1000x420.png" alt="22-Competitor Primary API Audit and Heavy-Binary Pivot">
+      <p>Last week we shipped 16 stateless AI &amp; MCP tools across Cloudflare Workers ($0/mo) and Apify Store. It felt productive—until we stopped looking at vanity metrics and ran a ruthless primary-API audit across <strong>22 direct competitors</strong> and our own production code.</p>
+      <p>The audit exposed four uncomfortable structural truths. Instead of waiting 30 days on broken unit economics, we immediately froze 6 of our own tools, re-priced 7, capped our free edge sandboxes, and rebuilt around heavy binary workloads that LLMs and edge workers cannot trivially replicate.</p>
+
+      <h2>1. The "Cumulative Runs per User" Illusion</h2>
+      <p>Lifetime <code>totalRuns</code> mixes in the author's own debugging loops and automated platform health checks. When we queried Apify's pure external 30-day metric (<code>publicActorRunStats30Days</code>) across 22 competitors, demand split cleanly into two worlds:</p>
+      <table>
+        <thead><tr><th>Category</th><th>Benchmark Competitor (Public API)</th><th>External 30d Runs (<code>r30</code>)</th><th>30d MAU</th><th><code>r30 / MAU</code></th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td><strong>RSS Feed Automation</strong></td><td><code>santamaria-automations/rss-feed-reader</code></td><td><strong>76,123</strong></td><td>72</td><td><strong>1,057.3</strong></td><td>Real recurring cron demand</td></tr>
+          <tr><td><strong>Scanned PDF + OCR</strong></td><td><code>memo23/pdf-text-extractor</code></td><td><strong>22,945</strong></td><td>143</td><td><strong>160.5</strong></td><td>Huge demand (15× non-OCR PDF)</td></tr>
+          <tr><td><strong>DNS / WHOIS / RDAP</strong></td><td><code>santamaria-automations/domain-whois-dns</code></td><td><strong>3,036</strong></td><td>32</td><td><strong>94.9</strong></td><td>High-frequency B2B enrichment</td></tr>
+          <tr><td><strong>Academic R&amp;D MCP</strong></td><td><code>themineworks</code> (scholarly)</td><td><strong>2,815</strong></td><td>32</td><td><strong>88.0</strong></td><td>High WTP ($0.10–$0.2375/call)</td></tr>
+          <tr><td><strong>Cloud FFmpeg / Media</strong></td><td><code>gazidev</code> + <code>whitewalk</code> (40-actor market)</td><td><strong>1,074+</strong></td><td>297</td><td>High WTP</td><td><strong>$0.05–$0.25/op</strong>, 11-mo stale leader</td></tr>
+          <tr><td><strong>OpenFDA Recalls</strong></td><td><code>scrapers_lat/openfda-food-recalls-scraper</code></td><td><strong>8</strong></td><td>4</td><td>2.0</td><td><strong>Dead market — Killed</strong></td></tr>
+          <tr><td><strong>U.S. Federal Register</strong></td><td><code>pink_comic/federal-register-search</code></td><td><strong>3</strong></td><td>3</td><td>1.0</td><td><strong>Dead market — Killed</strong></td></tr>
+          <tr><td><strong>SEC Form 4 Insider</strong></td><td><code>ryanclinton/sec-insider-trading</code></td><td><strong>10</strong></td><td>10</td><td>1.0</td><td><strong>Dead market — Killed</strong></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Action taken:</strong> We paused 6 low-barrier tools (<code>openfda</code>, <code>federal-register</code>, <code>sec-form4</code>, <code>crypto-perp</code>, <code>doc-to-llm</code>, <code>quant-arb-risk-calc</code>), disabled their cron jobs (~72 KV writes/day saved), and enforced a strict <strong>WIP cap of 8 active products (<code>1-in-1-out</code>)</strong>.</p>
+
+      <h2>2. How Our Free Cloudflare Workers Cannibalized 100% of Paid Revenue</h2>
+      <p>When we diffed our production <code>worker/index.js</code> against our paid Apify <code>worker_engine.mjs</code>, <strong>5 out of 7 were byte-for-byte identical</strong>—with zero free rate limits or batch caps. Every active free Cloudflare Worker now enforces an interactive single-unit sandbox cap (<code>1 feed / 10 items</code>, <code>1 domain</code>, <code>&lt;=2 datasets / 100 rows</code>, <code>&lt;=5 search / &lt;=3 brief papers</code>) and returns a structured <strong><code>HTTP 402</code></strong> JSON payload with an <code>upgrade_url</code> pointing to the paid Apify batch Actor (or Polar.sh Bearer Pro key on Domain DNS).</p>
+
+      <h2>3. Why Thin Wrappers Fail Math—and Heavy Binaries Win</h2>
+      <ul>
+        <li><strong>FFmpeg 7 Cloud Media MCP (<code>$0.05 / op</code>, LIVE)</strong>: 8 unified tools with strict <code>shell=False</code> validation, fail-closed SSRF blocking across redirects, <code>-map_metadata -1</code> automatic GPS/author PII stripping, and build-time <code>--self-test</code> catching Debian Trixie FFmpeg 7 single-frame JPEG (<code>-update 1 -pix_fmt yuvj420p -strict -1</code>) and static-scene keyframe edge cases.</li>
+        <li><strong>Scanned PDF + Auto Local Tesseract OCR (<code>$0.005 / page</code>, LIVE)</strong>: Local PyMuPDF + Tesseract OCR (<code>ocr_mode: "auto"</code> on pages with <code>&lt; 30</code> chars) inside a 512 MB container at $0/mo fixed infra and zero external Vision API keys.</li>
+        <li><strong>Flat-Rate WebP Optimizer &amp; EXIF GPS Stripper (<code>$0.004 / image</code>, LIVE)</strong>: Up to 50 images/batch, LANCZOS resize, pixel-buffer rebuild stripping 100% of EXIF/GPS/XMP tags, and zero resolution-tier surcharges.</li>
+      </ul>
+
+      <h2>4. Try Our Active MCP Suite in 1 Command (Zero Dependencies)</h2>
+      <pre><code># Local Stdio Bridge via npx (Node.js 18+, 0 npm dependencies)
+npx -y github:quantforge-data/quantforge-mcp-hub --list
+npx -y github:quantforge-data/quantforge-mcp-hub --server dns-rdap
+npx -y github:quantforge-data/quantforge-mcp-hub --server academic-papers
+
+# Native Streamable HTTP MCP (Claude Code)
+claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http academic-papers https://academic-research-papers-mcp.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/mcp
+claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.ryu-7f5.workers.dev/mcp</code></pre>
+
+      <h2>Resources &amp; Live Telemetry</h2>
+      <ul>
+        <li><a href="https://apify.com/quantforge_data" rel="noopener">Apify Storefront — Live Class I Heavy-Binary Actors ($5/mo free Apify credits apply)</a></li>
+        <li><a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub Content Hub &amp; 7 BYOK n8n Templates (MIT)</a></li>
+        <li><a href="https://quantforge-hub.ryu-7f5.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=art4_lab" rel="noopener">QuantForge Public Lab — Full 22-Competitor Audit &amp; Statistical Power Tables</a></li>
+        <li><a href="https://quantforge-hub.ryu-7f5.workers.dev/kit?utm_source=github_pages&amp;utm_campaign=art4_kit" rel="noopener">$19 Zero-Cost AI/MCP Factory Hardening Kit (raw 22-competitor CSV/JSON + Polar.sh 402 middleware + SSRF/PII pack)</a></li>
+      </ul>
+    </article>
+  </main>
+</body>
+</html>
