@@ -4,6 +4,8 @@
 
 # QuantForge Data — Standalone Local MCP Server & Cloud Media/OCR Suite
 
+[![quantforge-data/quantforge-mcp-hub MCP server](https://glama.ai/mcp/servers/quantforge-data/quantforge-mcp-hub/badges/score.svg)](https://glama.ai/mcp/servers/quantforge-data/quantforge-mcp-hub)
+
 A **standalone, zero-dependency open-source local MCP server** (`bin/mcp-server.mjs`, MIT-licensed, runs 100% locally in Node.js 18+ or Docker without proxying to hosted servers), paired with optional **zero-auth remote MCP servers** and **cloud binary media/OCR actors on Apify**:
 
 - **Standalone Local Open-Source MCP Server (`bin/mcp-server.mjs` & `Dockerfile`)**: Runs directly on your machine over stdio JSON-RPC 2.0 with **4 self-contained tools** (`audit_domain_dns_deliverability`, `dedupe_normalize_dataset`, `html_to_llm_markdown`, `rag_chunk_and_redact_pii`), zero external npm packages, and zero calls to QuantForge hosted infrastructure.
