@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup & BYOK Credentials\n1. **Apify API Token**: Set `APIFY_TOKEN` in n8n Environment Variables (Apify Free plan includes `$5/mo` credits = up to 1,000 scanned PDF pages free).\n2. **Automatic Scanned OCR**: Calls `quantforge_data~pdf-to-llm-markdown-extractor` with `ocr_mode: \"auto\"` (PyMuPDF + local Tesseract OCR on image-only pages `< 30` chars) and built-in email/Luhn PII redaction.\n3. **BYOK Webhook / Vector DB**: Set `RAG_INGEST_WEBHOOK_URL` and optional `ERROR_WEBHOOK_URL`.",
+        "content": "## Setup & BYOK Credentials\n1. **Apify API Token**: Set `APIFY_TOKEN` in n8n Environment Variables (Apify Free plan includes `$5/mo` credits = up to 1,000 scanned PDF pages free).\n2. **Automatic Scanned OCR**: Calls `quantforge_data~pdf-to-llm-markdown-extractor` with `ocr_mode: \"auto\"` (pypdfium2 Apache-2.0 + local Tesseract OCR on image-only pages `< 30` chars) and built-in email/Luhn PII redaction.\n3. **BYOK Webhook / Vector DB**: Set `RAG_INGEST_WEBHOOK_URL` and optional `ERROR_WEBHOOK_URL`.",
         "height": 270,
         "width": 440,
         "color": 4

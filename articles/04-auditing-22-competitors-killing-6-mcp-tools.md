@@ -59,7 +59,7 @@ Workloads that cannot run on Cloudflare Workers Free (10ms CPU limit, 128 MB RAM
      2. `select='gt(scene,0.3)'` exits with code `234` on static clips instead of returning empty frames, so we added an automatic fallback to uniform `fps=` sampling with `-fps_mode vfr`.
    - Adding `RUN python main.py --self-test` right inside the `Dockerfile` catches binary regressions at build time.
 2. **Scanned PDF + Local Tesseract OCR (`$0.005 / page`)**:
-   - Plain `pypdf` fails silently on scanned PDFs, while OCR-capable tools see roughly 15x more repeat runs. Pairing PyMuPDF with local Tesseract OCR (`ocr_mode: "auto"` whenever a page has `< 30` text chars) inside a 512 MB container keeps fixed infra cost at `$0/mo` with no external Vision API keys.
+   - Plain `pypdf` fails silently on scanned PDFs, while OCR-capable tools see roughly 15x more repeat runs. Pairing `pypdfium2` (Apache-2.0) with local Tesseract OCR (`ocr_mode: "auto"` whenever a page has `< 30` text chars) inside a 512 MB container keeps fixed infra cost at `$0/mo` with no AGPL dependencies or external Vision API keys.
 3. **Flat-Rate WebP Optimizer & EXIF Stripper (`$0.004 / image`)**:
    - Up to 50 images per batch, LANCZOS resizing, pixel-buffer rebuild (`Image.frombytes`) to drop GPS/EXIF/XMP tags cleanly, with flat per-image pricing instead of resolution tiers.
 
