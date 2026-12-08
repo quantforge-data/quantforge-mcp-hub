@@ -7,5 +7,4 @@ COPY bin/ ./bin/
 
 USER node
 
-ENTRYPOINT ["node", "/app/bin/mcp-bridge.mjs"]
-CMD ["--server", "dns-rdap"]
+ENTRYPOINT ["node", "/app/bin/mcp-server.mjs"]

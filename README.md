@@ -2,21 +2,42 @@
   <img src="./assets/github_social_preview_1280x640.png" alt="QuantForge Data — Cloud Media/OCR Apify Actors & Remote MCP Servers" width="100%" />
 </p>
 
-# QuantForge Data — Cloud Media/OCR Actors & Remote MCP Servers
+# QuantForge Data — Standalone Local MCP Server & Cloud Media/OCR Suite
 
-Small, self-contained **cloud media/document actors on Apify** and **zero-auth remote MCP servers on Cloudflare Workers** for Claude Code, Cursor, VS Code, Claude Desktop, LangGraph, and n8n—built without site scraping or personal data collection:
+A **standalone, zero-dependency open-source local MCP server** (`bin/mcp-server.mjs`, MIT-licensed, runs 100% locally in Node.js 18+ or Docker without proxying to hosted servers), paired with optional **zero-auth remote MCP servers** and **cloud binary media/OCR actors on Apify**:
 
-- **Cloud Media & OCR Actors (Apify Store, Pay-Per-Event)**: FFmpeg 7 video/audio processing, PyMuPDF + local Tesseract OCR for scanned PDFs, and flat-rate Pillow WebP resizing with EXIF/GPS stripping. No local binary setup, no resolution pricing traps, and no charge on failed items.
-- **Zero-Auth Remote MCP Sandboxes (Cloudflare Workers)**: Streamable HTTP MCP (`protocolVersion: "2025-03-26"`) for quick single-item tests directly from your editor (with explicit free limits and HTTP 402 upgrade pointers), paired with Apify Store batch Actors and a zero-dependency `npx` stdio bridge.
-- **Engineering Notes & Public Benchmarks**: Writeups covering 22-competitor marketplace stats, 2026 platform policy checks, and production bugs we ran into along the way.
+- **Standalone Local Open-Source MCP Server (`bin/mcp-server.mjs` & `Dockerfile`)**: Runs directly on your machine over stdio JSON-RPC 2.0 with **4 self-contained tools** (`audit_domain_dns_deliverability`, `dedupe_normalize_dataset`, `html_to_llm_markdown`, `rag_chunk_and_redact_pii`), zero external npm packages, and zero calls to QuantForge hosted infrastructure.
+- **Cloud Media & OCR Actors (Apify Store, Pay-Per-Event)**: FFmpeg 7 video/audio processing, PyMuPDF + local Tesseract OCR for scanned PDFs, and flat-rate Pillow WebP/AVIF resizing with EXIF/GPS stripping. No local binary setup, no resolution pricing traps, and no charge on failed items.
+- **Optional Remote MCP Sandboxes & `npx` Bridge**: Streamable HTTP MCP (`protocolVersion: "2025-03-26"`) endpoints for editor testing and 7 MIT BYOK n8n workflows.
+
+```bash
+# Run the standalone local MCP server directly (stdio JSON-RPC 2.0, zero external dependencies):
+npx -y github:quantforge-data/quantforge-mcp-hub
+
+# Or run via Docker:
+docker build -t quantforge-mcp-hub . && docker run -i --rm quantforge-mcp-hub
+```
 
 - **Web Hub & Docs**: https://quantforge-hub.quantforge-data.workers.dev
 - **Engineering Notes (Blog & RSS)**: https://quantforge-data.github.io/quantforge-mcp-hub/ · [Dev.to](https://dev.to/quantforgedata)
 - **Public Telemetry & Notes**: https://quantforge-hub.quantforge-data.workers.dev/lab ([日本語版 `/lab/ja`](https://quantforge-hub.quantforge-data.workers.dev/lab/ja) · [`$19 Starter Kit`](https://quantforge-hub.quantforge-data.workers.dev/kit))
 - **Apify Store**: https://apify.com/quantforge_data
 - **Official MCP Registry (10/10 Published)**: https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.workers.quantforge-data.quantforge-hub
-- **Glama Connectors & Quality Scores (A×7 / B×3)**: https://quantforge-hub.quantforge-data.workers.dev/connectors
+- **Glama Connectors & Quality Scores (A×8 / B×2)**: https://quantforge-hub.quantforge-data.workers.dev/connectors
 - **LLM Discovery Index (`/llms.txt`)**: https://quantforge-hub.quantforge-data.workers.dev/llms.txt
+
+---
+
+## 0. Standalone Local MCP Server (`bin/mcp-server.mjs`)
+
+Runs completely locally in Node.js 18+ or the included `Dockerfile` (no API keys, no external npm dependencies, no remote QuantForge proxy):
+
+| Tool | Execution Mode | What it does |
+|---|---|---|
+| `audit_domain_dns_deliverability` | Direct local DoH (`dns.google`) + RFC 7483 RDAP (`rdap.org`) | Audits MX, SPF, DMARC policy, BIMI, DNSSEC, and domain expiry dates with all RDAP vCards stripped (`pii_excluded: true`). |
+| `dedupe_normalize_dataset` | 100% offline local | Parses CSV/TSV/JSON/JSONL (up to 200 rows), normalizes column headers, deduplicates rows, prunes empty columns, and redacts emails/phones/Luhn cards/IPv4s. |
+| `html_to_llm_markdown` | 100% offline local | Strips scripts/styles/nav boilerplate, converts HTML to clean Markdown with heading outlines, token estimates, and PII redaction. |
+| `rag_chunk_and_redact_pii` | 100% offline local | Heading-aware RAG chunker with overlap control, SHA-256 chunk IDs, token estimates, and Luhn-validated PII redaction. |
 
 ---
 
