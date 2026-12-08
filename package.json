@@ -1,6 +1,6 @@
 {
   "name": "quantforge-mcp-hub",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Standalone zero-dependency open-source local MCP server (DNS/RDAP/SPF/DMARC audit, CSV/JSONL dedupe, HTML-to-Markdown, RAG chunking & PII redaction) plus optional remote MCP bridge and BYOK n8n workflows.",
   "main": "./bin/mcp-server.mjs",
   "type": "module",

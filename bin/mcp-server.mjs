@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { main as runLegacyBridge } from './mcp-bridge.mjs';
 
 export const SERVER_NAME = 'quantforge-mcp-hub';
-export const SERVER_VERSION = '1.2.0';
+export const SERVER_VERSION = '1.2.1';
 const SUPPORTED_PROTOCOL = '2025-03-26';
 const MAX_LOCAL_ROWS = 200;
 const MAX_TEXT_BYTES = 512 * 1024;
@@ -451,59 +451,196 @@ export async function auditDomainDnsDeliverability({ domain, include_rdap = true
 export const TOOLS = [
   {
     name: 'audit_domain_dns_deliverability',
-    description: 'Audit a corporate domain locally via Google Public DNS DoH and RFC 7483 RDAP for MX, SPF, DMARC policy, BIMI, DNSSEC, and expiry dates with all RDAP vCards stripped (PII-free).',
+    description: 'Audit a single domain or URL via Google Public DNS DoH and RFC 7483 RDAP for MX, SPF, DMARC policy, BIMI, DNSSEC, and expiry dates with RDAP vCard contacts stripped. When to use: check live email deliverability or DNS posture for one domain; use the offline text/dataset tools instead for HTML, RAG chunking, or tabular data. Behavior & edge cases: rejects email addresses or invalid hostnames with an error; returns a 0-100 score, empty record arrays, rdap: null, and remediation recommendations when DNS/RDAP records are missing or the domain does not exist.',
+    annotations: {
+      title: 'Audit Domain DNS & Email Deliverability',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: 'object',
       properties: {
-        domain: { type: 'string', description: 'Bare domain name or URL (e.g. "cloudflare.com"). Email addresses are rejected.' },
-        include_rdap: { type: 'boolean', description: 'Query public RDAP registration/expiry metadata (default: true).', default: true },
+        domain: { type: 'string', description: 'Bare corporate domain name or URL (e.g. "cloudflare.com"). Email addresses containing "@" and malformed hostnames are rejected.' },
+        include_rdap: { type: 'boolean', description: 'Whether to query public RFC 7483 RDAP (rdap.org) for registration, expiration, and DNSSEC status (default: true). Set false for faster DNS-only checks.', default: true },
       },
       required: ['domain'],
       additionalProperties: false,
     },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        domain: { type: 'string', description: 'Normalized lowercase domain name.' },
+        deliverability_score: { type: 'integer', minimum: 0, maximum: 100, description: '0-100 score across MX, SPF, DMARC policy, BIMI, and DNSSEC.' },
+        has_a_record: { type: 'boolean', description: 'True if at least one A record exists.' },
+        mx_records: { type: 'array', items: { type: 'string' }, description: 'Resolved MX record values.' },
+        spf_record: { type: ['string', 'null'], description: 'Resolved v=spf1 TXT record, or null.' },
+        dmarc_record: { type: ['string', 'null'], description: 'Resolved v=DMARC1 TXT record at _dmarc.<domain>, or null.' },
+        dmarc_policy: { type: 'string', enum: ['reject', 'quarantine', 'none', 'unknown', 'missing'], description: 'Parsed DMARC p= policy, or "missing".' },
+        bimi_present: { type: 'boolean', description: 'True if a v=BIMI1 TXT record exists at default._bimi.<domain>.' },
+        rdap: {
+          type: ['object', 'null'],
+          description: 'Sanitized RDAP registration metadata (vCard entities omitted), or null when skipped/unavailable.',
+          properties: {
+            ldhName: { type: 'string' },
+            status: { type: 'array', items: { type: 'string' } },
+            registered_at: { type: ['string', 'null'] },
+            expires_at: { type: ['string', 'null'] },
+            last_changed_at: { type: ['string', 'null'] },
+            dnssec_signed: { type: 'boolean' },
+          },
+        },
+        recommendations: { type: 'array', items: { type: 'string' }, description: 'Actionable DNS/email security recommendations.' },
+        pii_excluded: { type: 'boolean', description: 'Always true; RDAP personal contact details are never returned.' },
+      },
+      required: ['domain', 'deliverability_score', 'has_a_record', 'mx_records', 'spf_record', 'dmarc_record', 'dmarc_policy', 'bimi_present', 'rdap', 'recommendations', 'pii_excluded'],
+    },
   },
   {
     name: 'dedupe_normalize_dataset',
-    description: 'Pure-local CSV, TSV, JSON, or JSONL deduplication, header normalization, empty-column pruning, and PII redaction with zero outbound network calls (up to 200 rows).',
+    description: 'Normalize headers, prune empty columns, deduplicate rows, and mask PII on CSV, TSV, JSON, or JSONL data completely offline (zero network calls). When to use: clean structured tabular datasets up to 200 rows; use html_to_llm_markdown for raw HTML or rag_chunk_and_redact_pii for unstructured text chunking. Behavior & edge cases: keeps first-seen row order when removing duplicates (comparing dedupe_keys if provided, otherwise all columns); throws an error if input is empty, exceeds 200 rows or 512 KB, or contains malformed JSON.',
+    annotations: {
+      title: 'Deduplicate & Normalize Tabular Dataset',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
-        content: { type: 'string', description: 'Raw CSV, TSV, JSON array, or JSONL text.' },
-        format: { type: 'string', enum: ['auto', 'csv', 'tsv', 'json', 'jsonl'], default: 'auto' },
-        dedupe_keys: { type: 'array', items: { type: 'string' }, description: 'Optional column names for deduplication key.' },
-        redact_pii: { type: 'boolean', description: 'Redact emails, phones, Luhn cards, and IPv4s (default: true).', default: true },
+        content: { type: 'string', description: 'Non-empty raw CSV, TSV, JSON array, or JSONL text (max 512 KB and 200 rows).' },
+        format: { type: 'string', enum: ['auto', 'csv', 'tsv', 'json', 'jsonl'], description: 'Input serialization format; "auto" inspects leading brackets/braces and tabs (default: "auto").', default: 'auto' },
+        dedupe_keys: { type: 'array', items: { type: 'string' }, description: 'Optional snake_case column names to key deduplication on. Omit or pass empty array to compare across all columns.' },
+        redact_pii: { type: 'boolean', description: 'Mask emails, phone numbers, Luhn-valid payment cards, and IPv4 addresses in string values (default: true).', default: true },
       },
       required: ['content'],
       additionalProperties: false,
     },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        input_rows: { type: 'integer', description: 'Number of parsed input rows.' },
+        output_rows: { type: 'integer', description: 'Number of deduplicated rows returned.' },
+        duplicates_removed: { type: 'integer', description: 'Count of duplicate rows dropped.' },
+        columns: { type: 'array', items: { type: 'string' }, description: 'Sorted non-empty snake_case column names.' },
+        total_redactions: { type: 'integer', description: 'Total PII tokens masked across string cells.' },
+        pii_excluded: { type: 'boolean', description: 'True when PII redaction ran.' },
+        rows: { type: 'array', items: { type: 'object', additionalProperties: true }, description: 'Normalized, deduplicated rows preserving first-seen order.' },
+      },
+      required: ['input_rows', 'output_rows', 'duplicates_removed', 'columns', 'total_redactions', 'pii_excluded', 'rows'],
+    },
   },
   {
     name: 'html_to_llm_markdown',
-    description: 'Pure-local HTML-to-Markdown preprocessor for LLMs and RAG pipelines: strips scripts/styles/nav boilerplate, extracts heading outlines, estimates tokens, and redacts PII.',
+    description: 'Convert raw HTML into clean LLM-ready Markdown with heading outlines, token estimates, and PII redaction completely offline. When to use: preprocess raw HTML documents before LLM ingestion (pipe the returned markdown into rag_chunk_and_redact_pii if splitting is also needed; use rag_chunk_and_redact_pii directly for plain text/Markdown, or dedupe_normalize_dataset for tabular files). Behavior & edge cases: always strips script/style/noscript/svg blocks and comments; errors on empty input or payloads over 512 KB.',
+    annotations: {
+      title: 'Convert HTML to LLM Markdown',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
-        html: { type: 'string', description: 'Raw HTML document or fragment.' },
-        strip_nav: { type: 'boolean', description: 'Remove <nav>, <header>, <footer>, and <aside> blocks (default: true).', default: true },
-        redact_pii: { type: 'boolean', description: 'Redact emails, phones, Luhn cards, and IPv4s (default: true).', default: true },
+        html: { type: 'string', description: 'Non-empty raw HTML document or fragment (max 512 KB).' },
+        strip_nav: { type: 'boolean', description: 'Strip <nav>, <header>, <footer>, and <aside> boilerplate tags before conversion (default: true).', default: true },
+        redact_pii: { type: 'boolean', description: 'Mask emails, phone numbers, Luhn-valid payment cards, and IPv4 addresses in the Markdown output (default: true).', default: true },
       },
       required: ['html'],
       additionalProperties: false,
     },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        markdown: { type: 'string', description: 'Normalized Markdown output.' },
+        headings: {
+          type: 'array',
+          description: 'Extracted HTML headings (h1-h6) in document order.',
+          items: {
+            type: 'object',
+            properties: {
+              level: { type: 'integer' },
+              text: { type: 'string' },
+            },
+            required: ['level', 'text'],
+          },
+        },
+        char_count: { type: 'integer', description: 'Character length of markdown.' },
+        estimated_tokens: { type: 'integer', description: 'Estimated token count (~4 chars/token, min 1).' },
+        redaction_counts: {
+          type: 'object',
+          description: 'Per-category count of redacted PII strings.',
+          properties: {
+            email: { type: 'integer' },
+            phone: { type: 'integer' },
+            credit_card: { type: 'integer' },
+            ipv4: { type: 'integer' },
+          },
+          required: ['email', 'phone', 'credit_card', 'ipv4'],
+        },
+        pii_excluded: { type: 'boolean', description: 'True when PII redaction ran.' },
+      },
+      required: ['markdown', 'headings', 'char_count', 'estimated_tokens', 'redaction_counts', 'pii_excluded'],
+    },
   },
   {
     name: 'rag_chunk_and_redact_pii',
-    description: 'Pure-local heading-aware RAG text chunker with SHA-256 chunk IDs, token estimates, and Luhn-validated payment card, email, phone, and IPv4 redaction.',
+    description: 'Split Markdown or plain text into heading-aware RAG chunks with overlap, SHA-256 chunk hashes, token estimates, and Luhn PII redaction completely offline. When to use: chunk unstructured text or Markdown for embeddings/vector stores (convert raw HTML first with html_to_llm_markdown; use dedupe_normalize_dataset for CSV/JSONL rows). Behavior & edge cases: clamps max_tokens to 32-4096 and overlap_tokens to <= max_tokens/2 (~4 chars/token); hard-splits oversized paragraphs that exceed max_tokens and errors on empty text or payloads over 512 KB.',
+    annotations: {
+      title: 'Chunk Text for RAG & Redact PII',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
-        text: { type: 'string', description: 'Markdown or plain text to chunk and sanitize.' },
-        max_tokens: { type: 'integer', minimum: 32, maximum: 4096, default: 256 },
-        overlap_tokens: { type: 'integer', minimum: 0, maximum: 1024, default: 32 },
-        redact_pii: { type: 'boolean', default: true },
+        text: { type: 'string', description: 'Non-empty Markdown or plain text to sanitize and split into chunks (max 512 KB).' },
+        max_tokens: { type: 'integer', minimum: 32, maximum: 4096, description: 'Target maximum estimated tokens per chunk (~4 characters per token, clamped to 32-4096; default: 256).', default: 256 },
+        overlap_tokens: { type: 'integer', minimum: 0, maximum: 1024, description: 'Trailing context overlap in tokens carried into the next chunk, capped at floor(max_tokens / 2) (default: 32).', default: 32 },
+        redact_pii: { type: 'boolean', description: 'Mask emails, phone numbers, Luhn-valid payment cards, and IPv4 addresses before chunking (default: true).', default: true },
       },
       required: ['text'],
       additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        chunk_count: { type: 'integer', description: 'Total number of generated chunks.' },
+        total_redactions: { type: 'integer', description: 'Total PII occurrences masked across input text.' },
+        redaction_counts: {
+          type: 'object',
+          description: 'Per-category count of redacted PII strings.',
+          properties: {
+            email: { type: 'integer' },
+            phone: { type: 'integer' },
+            credit_card: { type: 'integer' },
+            ipv4: { type: 'integer' },
+          },
+          required: ['email', 'phone', 'credit_card', 'ipv4'],
+        },
+        pii_excluded: { type: 'boolean', description: 'True when PII redaction ran.' },
+        chunks: {
+          type: 'array',
+          description: 'Generated text chunks in document order.',
+          items: {
+            type: 'object',
+            properties: {
+              index: { type: 'integer' },
+              heading: { type: ['string', 'null'] },
+              text: { type: 'string' },
+              estimated_tokens: { type: 'integer' },
+              sha256: { type: 'string' },
+            },
+            required: ['index', 'heading', 'text', 'estimated_tokens', 'sha256'],
+          },
+        },
+      },
+      required: ['chunk_count', 'total_redactions', 'redaction_counts', 'pii_excluded', 'chunks'],
     },
   },
 ];
