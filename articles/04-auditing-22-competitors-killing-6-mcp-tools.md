@@ -84,6 +84,6 @@ claude mcp add --transport http academic-papers https://academic-research-papers
 claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp
 ```
 
-All the configs, runnable examples, and 7 n8n templates live in [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub), and the heavier Apify tools are listed at [apify.com/quantforge_data](https://apify.com/quantforge_data).
+Our flagship focus after that audit is [**PDF to Markdown & Scanned OCR Extractor**](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor) (`$5 / 1,000 pages` flat, local Tesseract OCR + Luhn PII redaction, 100% recall across our 16-doc single-column & hybrid container benchmark), alongside [**FFmpeg Cloud Media MCP**](https://apify.com/quantforge_data/ffmpeg-cloud-media-mcp). All MIT configs and 7 BYOK n8n templates live in [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub).
 
 If you're shipping MCP tools or automation Actors right now, check your 30-day external run benchmarks and your free-vs-paid boundary early. It would have saved us a lot of wasted effort.

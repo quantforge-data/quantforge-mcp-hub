@@ -129,4 +129,6 @@ The free edge endpoint checks one domain per call interactively. For recurring w
 - **Weekly n8n workflow**: There is a ready-to-import BYOK template in our [GitHub repo](https://github.com/quantforge-data/quantforge-mcp-hub) that checks domains on a schedule and posts to Slack if `deliverability_score` or `security_score` drops, or if RDAP shows an expiry under 30 days.
 - **Batch runs**: For 50-domain batches and CSV/JSON dataset exports, the Apify Store edition (`quantforge_data/domain-dns-rdap-deliverability-auditor`) runs at `$0.003 / domain` (`$3 / 1,000 domains`, with volume discounts).
 
+- **Need scanned PDF OCR for your RAG ingestion pipeline too?** Our flagship [**PDF to Markdown & Scanned OCR Extractor**](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor) runs `pypdfium2` + local Tesseract OCR with built-in email/SSN/Luhn PII redaction at `$5 / 1,000 pages` flat.
+
 Try running the `curl` command above against your own domain—it's surprising how often SPF silently crosses 10 DNS lookups after adding one more SaaS tool.

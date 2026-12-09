@@ -98,4 +98,4 @@ claude mcp add --transport http academic-papers https://academic-research-papers
 claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp
 ```
 
-All client configs, `curl`/Python/Node examples, and n8n templates are on [GitHub](https://github.com/quantforge-data/quantforge-mcp-hub), and the full catalog lives at [quantforge-hub.quantforge-data.workers.dev](https://quantforge-hub.quantforge-data.workers.dev). If you've hit other Cloudflare Workers or Apify Standby MCP edge cases, I'd love to hear about them in the comments.
+If you need scanned PDF OCR to RAG Markdown with built-in PII redaction (`$5 / 1,000 pages`, 100% word recall across our 16-doc single-column & hybrid benchmark), try our flagship Actor directly: [**PDF to Markdown & Scanned OCR Extractor**](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor). All open-source MCP configs and 7 BYOK n8n templates live on [GitHub](https://github.com/quantforge-data/quantforge-mcp-hub). If you've hit other Cloudflare Workers or Apify Standby MCP edge cases, I'd love to hear about them in the comments.
