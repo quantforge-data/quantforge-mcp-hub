@@ -65,13 +65,12 @@ Runs completely locally in Node.js 18+ or the included `Dockerfile` (no API keys
 | **4** | **RSS, Atom & Podcast AI Digest** | `https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp` (**1 feed / 10 items · 20/min, 60/day**) | [![Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/rss-atom-ai-digest-reader/badges/score.svg)](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/rss-atom-ai-digest-reader) | [`quantforge_data/rss-atom-ai-digest-reader`](https://apify.com/quantforge_data/rss-atom-ai-digest-reader) (up to 10 feeds / 500 items) | `$0.0015 / item` (`$0.0012`) |
 | **5** | **Domain DNS, RDAP & SPF/DMARC Auditor** | `https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp` (**1 domain · 20/min, 60/day**; Bearer Pro supported · [Pro `$19/mo` Early Access](https://quantforge-hub.quantforge-data.workers.dev/kit?utm_source=github_hub&utm_campaign=readme_dns_pro#dns-pro)) | [![Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/domain-dns-rdap-deliverability-auditor/badges/score.svg)](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/domain-dns-rdap-deliverability-auditor) | [`quantforge_data/domain-dns-rdap-deliverability-auditor`](https://apify.com/quantforge_data/domain-dns-rdap-deliverability-auditor) (up to 50 domains/batch) | `$0.003 / domain` (`$0.0024`) |
 | **6** | **Academic Research Papers & BibTeX MCP** | `https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp` (**`<=5` search / `<=3` brief / 2y citations · 20/min, 60/day**) | [![Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/academic-research-papers-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/academic-research-papers-mcp) | [`quantforge_data/academic-research-papers-mcp`](https://apify.com/quantforge_data/academic-research-papers-mcp) (multi-query, up to 25 papers/query) | `$0.05 / query` (`$0.04`) |
-| **7** | **Dataset ETL Merge & Dedupe Normalizer** | `https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp` (**`<=2` datasets / 100 rows · 20/min, 60/day**) | [![Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/dataset-etl-dedupe-normalizer/badges/score.svg)](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/dataset-etl-dedupe-normalizer) | [`quantforge_data/dataset-etl-dedupe-normalizer`](https://apify.com/quantforge_data/dataset-etl-dedupe-normalizer) (up to 50 datasets / 10,000 rows) | `$0.02 / batch` (`$0.016`) |
 
 ### Engineering Notes & Telemetry
 
-- **[QuantForge Engineering Notes](https://quantforge-data.github.io/quantforge-mcp-hub/)** ([RSS](https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml) · [Hub `/lab`](https://quantforge-hub.quantforge-data.workers.dev/lab) · [日本語 `/lab/ja`](https://quantforge-hub.quantforge-data.workers.dev/lab/ja)): Primary numbers from checking 22 marketplace competitors, 2026 creator/API policy changes, real production bugs, and a separate [`$19 Starter Kit`](https://quantforge-hub.quantforge-data.workers.dev/kit?utm_source=github_hub&utm_campaign=readme_kit) (demand-gated early access, 0% overlap with this MIT repository).
+- **[QuantForge Engineering Notes](https://quantforge-data.github.io/quantforge-mcp-hub/)** ([RSS](https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml) · [Hub `/lab`](https://quantforge-hub.quantforge-data.workers.dev/lab) · [日本語 `/lab/ja`](https://quantforge-hub.quantforge-data.workers.dev/lab/ja)): Primary numbers from checking 22 marketplace competitors, 2026 creator/API policy changes, live 20-PDF OCR container benchmarks, real production bugs, and a separate [`$19 Starter Kit`](https://quantforge-hub.quantforge-data.workers.dev/kit?utm_source=github_hub&utm_campaign=readme_kit) (demand-gated early access, 0% overlap with this MIT repository).
 
-> **Compatibility / Archived Endpoints**: Earlier prototypes (`sec-form-d-funding-leads`, `polymarket-inefficiency-scanner`, `website-seo-llms-sitemap-auditor`, `tech-stack-security-headers-auditor`, `doc-to-llm-markdown-mcp`, `openfda-recall-enforcement-feed`, `us-federal-register-rules-feed`, and `quant-arb-risk-calc-mcp`) are no longer actively promoted, but existing configs remain supported via [QuantForge Hub](https://quantforge-hub.quantforge-data.workers.dev/#legacy-compat) and [`/connectors`](https://quantforge-hub.quantforge-data.workers.dev/connectors).
+> **Compatibility / Archived Endpoints**: Earlier prototypes (`dataset-etl-dedupe-normalizer`, `sec-form-d-funding-leads`, `website-seo-llms-sitemap-auditor`, `tech-stack-security-headers-auditor`, `doc-to-llm-markdown-mcp`, `openfda-recall-enforcement-feed`, `us-federal-register-rules-feed`, and `quant-arb-risk-calc-mcp`) are no longer actively promoted (and `polymarket-inefficiency-scanner` is retired), but existing MCP configs remain supported via [QuantForge Hub](https://quantforge-hub.quantforge-data.workers.dev/#legacy-compat) and [`/connectors`](https://quantforge-hub.quantforge-data.workers.dev/connectors). Offline dataset dedupe/normalization remains built directly into `bin/mcp-server.mjs`.
 
 ---
 
@@ -89,7 +88,6 @@ npx -y github:quantforge-data/quantforge-mcp-hub --list
 npx -y github:quantforge-data/quantforge-mcp-hub --server dns-rdap
 npx -y github:quantforge-data/quantforge-mcp-hub --server academic-papers
 npx -y github:quantforge-data/quantforge-mcp-hub --server rss-digest
-npx -y github:quantforge-data/quantforge-mcp-hub --server dataset-etl
 ```
 
 Claude Desktop / Cursor `mcp.json` snippet:
@@ -108,10 +106,6 @@ Claude Desktop / Cursor `mcp.json` snippet:
     "quantforge-rss-digest": {
       "command": "npx",
       "args": ["-y", "github:quantforge-data/quantforge-mcp-hub", "--server", "rss-digest"]
-    },
-    "quantforge-dataset-etl": {
-      "command": "npx",
-      "args": ["-y", "github:quantforge-data/quantforge-mcp-hub", "--server", "dataset-etl"]
     }
   }
 }
@@ -123,7 +117,6 @@ Claude Desktop / Cursor `mcp.json` snippet:
 claude mcp add --transport http rss-digest https://rss-atom-ai-digest-reader.quantforge-data.workers.dev/mcp
 claude mcp add --transport http domain-dns https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/mcp
 claude mcp add --transport http academic-papers https://academic-research-papers-mcp.quantforge-data.workers.dev/mcp
-claude mcp add --transport http dataset-etl https://dataset-etl-dedupe-normalizer.quantforge-data.workers.dev/mcp
 ```
 
 Full client config files live in [`configs/`](./configs/):
@@ -136,9 +129,9 @@ Full client config files live in [`configs/`](./configs/):
 
 ## 3. Inspect Schemas & Test Online via Glama
 
-Every QuantForge Data remote MCP server is listed on [Glama MCP Connectors](https://quantforge-hub.quantforge-data.workers.dev/connectors) and indexed in [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers). Before wiring a server into your agent, you can:
+Every QuantForge Data remote MCP server is listed on [Glama MCP Connectors](https://quantforge-hub.quantforge-data.workers.dev/connectors) and indexed in [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers) and [Sagargupta16/awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers). Before wiring a server into your agent, you can:
 
-- Browse each server's full tool schemas and verify its **Glama Quality Score (Grade A×7 / Grade B×3)**
+- Browse each server's full tool schemas and verify its **Glama Quality Score (Grade A×8 / Grade B×2)**
 - Call every MCP tool interactively in the browser with the [Glama MCP Inspector](https://glama.ai/mcp/inspector)
 
 | Active Server | Glama Listing & Live Score |
@@ -146,7 +139,6 @@ Every QuantForge Data remote MCP server is listed on [Glama MCP Connectors](http
 | `domain-dns-rdap-deliverability-auditor` | [View on Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/domain-dns-rdap-deliverability-auditor) |
 | `rss-atom-ai-digest-reader` | [View on Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/rss-atom-ai-digest-reader) |
 | `academic-research-papers-mcp` | [View on Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/academic-research-papers-mcp) |
-| `dataset-etl-dedupe-normalizer` | [View on Glama](https://glama.ai/mcp/connectors/dev.workers.quantforge-data.quantforge-hub/dataset-etl-dedupe-normalizer) |
 
 ---
 

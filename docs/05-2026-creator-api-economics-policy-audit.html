@@ -137,11 +137,11 @@ footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid va
 <h2>4. Measuring clicks on Cloudflare Workers without tracking users</h2>
 <p>If you write technical notes across Dev.to, GitHub Pages, and your own site, it helps to know whether anyone actually clicks through, without dropping heavy analytics scripts or storing IP addresses.</p>
 <p>We added a tiny counter to our existing Cloudflare Worker (<code>quantforge-hub</code>) backed by free Workers KV. It only increments aggregated counts for <code>utm_source</code>, <code>utm_campaign</code>, and page path, caps itself at 120 KV writes/day (well under the 1,000/day free limit), and stores zero IPs or personal data. You can see the raw output live at <a href="https://quantforge-hub.quantforge-data.workers.dev/lab/metrics.json" rel="noopener">quantforge-hub.quantforge-data.workers.dev/lab/metrics.json</a>.</p>
-<p>If you want to browse the full comparison notes or the starter kit we put together from these experiments:</p>
+<p>If you want to inspect the live tools and benchmarks behind these notes:</p>
 <ul>
-<li>Notes &amp; tables: <a href="https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=devto_en&amp;utm_campaign=art5_2026_media" rel="noopener">quantforge-hub.quantforge-data.workers.dev/lab</a> (<a href="https://quantforge-hub.quantforge-data.workers.dev/lab/ja?utm_source=devto_en&amp;utm_campaign=art5_2026_media_ja" rel="noopener">Japanese summary</a>)</li>
-<li>Free MIT repo (MCP configs &amp; n8n workflows): <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a></li>
-<li>Paid engineering starter kit (<code>$19</code>, raw CSV/JSON &amp; middleware): <a href="https://quantforge-hub.quantforge-data.workers.dev/kit?utm_source=devto_en&amp;utm_campaign=art5_kit" rel="noopener">quantforge-hub.quantforge-data.workers.dev/kit</a></li>
+<li><strong>Flagship Tool — PDF to Markdown &amp; Scanned OCR Extractor (<code>$5 / 1,000 pages</code> flat, local Tesseract + PII redaction)</strong>: <a href="https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor" rel="noopener">apify.com/quantforge_data/pdf-to-llm-markdown-extractor</a></li>
+<li><strong>Open-source MIT repo (standalone local MCP server &amp; 7 BYOK n8n workflows)</strong>: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a></li>
+<li><strong>Live telemetry &amp; benchmarks</strong>: <a href="https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=devto_en&amp;utm_campaign=art5_2026_media" rel="noopener">quantforge-hub.quantforge-data.workers.dev/lab</a></li>
 </ul>
 <hr>
 <p><em>Note: All policy and fee numbers above were checked directly against official documentation on Dec 7, 2026. We use AI tools to help draft and organize these writeups, and verify the figures and code ourselves. Nothing here is legal or financial advice.</em></p>

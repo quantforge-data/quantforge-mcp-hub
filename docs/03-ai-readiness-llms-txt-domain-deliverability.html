@@ -216,6 +216,7 @@ claude mcp add --transport http seo-llms-auditor https://website-seo-llms-sitema
 <ul>
 <li><strong>Weekly n8n workflow</strong>: There is a ready-to-import BYOK template in our <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub repo</a> that checks domains on a schedule and posts to Slack if <code>deliverability_score</code> or <code>security_score</code> drops, or if RDAP shows an expiry under 30 days.</li>
 <li><strong>Batch runs</strong>: For 50-domain batches and CSV/JSON dataset exports, the Apify Store edition (<code>quantforge_data/domain-dns-rdap-deliverability-auditor</code>) runs at <code>$0.003 / domain</code> (<code>$3 / 1,000 domains</code>, with volume discounts).</li>
+<li><strong>Need scanned PDF OCR for your RAG ingestion pipeline too?</strong> Our flagship <a href="https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor" rel="noopener"><strong>PDF to Markdown &amp; Scanned OCR Extractor</strong></a> runs <code>pypdfium2</code> + local Tesseract OCR with built-in email/SSN/Luhn PII redaction at <code>$5 / 1,000 pages</code> flat.</li>
 </ul>
 <p>Try running the <code>curl</code> command above against your own domain—it&#x27;s surprising how often SPF silently crosses 10 DNS lookups after adding one more SaaS tool.</p>
     </article>
