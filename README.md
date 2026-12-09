@@ -22,7 +22,7 @@ docker build -t quantforge-mcp-hub . && docker run -i --rm quantforge-mcp-hub
 
 - **Web Hub & Docs**: https://quantforge-hub.quantforge-data.workers.dev
 - **Engineering Notes (Blog & RSS)**: https://quantforge-data.github.io/quantforge-mcp-hub/ · [Dev.to](https://dev.to/quantforgedata)
-- **Public Telemetry & Notes**: https://quantforge-hub.quantforge-data.workers.dev/lab ([日本語版 `/lab/ja`](https://quantforge-hub.quantforge-data.workers.dev/lab/ja) · [`$19 Starter Kit`](https://quantforge-hub.quantforge-data.workers.dev/kit))
+- **Public Telemetry & Notes**: https://quantforge-hub.quantforge-data.workers.dev/lab
 - **Apify Store**: https://apify.com/quantforge_data
 - **Official MCP Registry (10/10 Published)**: https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.workers.quantforge-data.quantforge-hub
 - **Glama Connectors & Quality Scores (A×8 / B×2)**: https://quantforge-hub.quantforge-data.workers.dev/connectors
