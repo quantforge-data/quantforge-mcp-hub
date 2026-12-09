@@ -60,10 +60,10 @@ If you write technical notes across Dev.to, GitHub Pages, and your own site, it 
 
 We added a tiny counter to our existing Cloudflare Worker (`quantforge-hub`) backed by free Workers KV. It only increments aggregated counts for `utm_source`, `utm_campaign`, and page path, caps itself at 120 KV writes/day (well under the 1,000/day free limit), and stores zero IPs or personal data. You can see the raw output live at [quantforge-hub.quantforge-data.workers.dev/lab/metrics.json](https://quantforge-hub.quantforge-data.workers.dev/lab/metrics.json).
 
-If you want to inspect the live tools and benchmarks behind these notes:
-- **Flagship Tool — PDF to Markdown & Scanned OCR Extractor (`$5 / 1,000 pages` flat, local Tesseract + PII redaction)**: [apify.com/quantforge_data/pdf-to-llm-markdown-extractor](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor)
+If you want to inspect the open-source tools and live telemetry behind these notes:
 - **Open-source MIT repo (standalone local MCP server & 7 BYOK n8n workflows)**: [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub)
-- **Live telemetry & benchmarks**: [quantforge-hub.quantforge-data.workers.dev/lab](https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=devto_en&utm_campaign=art5_2026_media)
+- **Cloud media & automation Actors (FFmpeg, WebP, RSS, PDF)**: [apify.com/quantforge_data](https://apify.com/quantforge_data)
+- **Live telemetry & notes**: [quantforge-hub.quantforge-data.workers.dev/lab](https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=devto_en&utm_campaign=art5_2026_media)
 
 ---
 *Note: All policy and fee numbers above were checked directly against official documentation on Dec 7, 2026. We use AI tools to help draft and organize these writeups, and verify the figures and code ourselves. Nothing here is legal or financial advice.*

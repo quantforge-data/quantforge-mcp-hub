@@ -2,17 +2,14 @@
   <img src="./assets/github_social_preview_1280x640.png" alt="QuantForge Data — Cloud Media/OCR Apify Actors & Remote MCP Servers" width="100%" />
 </p>
 
-# QuantForge Data — PDF to Markdown OCR, Cloud Media Actors & Local MCP Server
+# QuantForge Data — Standalone Local MCP Server, Scheduled Feeds & Cloud Media Actors
 
 [![quantforge-data/quantforge-mcp-hub MCP server](https://glama.ai/mcp/servers/quantforge-data/quantforge-mcp-hub/badges/score.svg)](https://glama.ai/mcp/servers/quantforge-data/quantforge-mcp-hub)
 
-> **Flagship Tool — Need to convert scanned or hybrid PDFs into PII-redacted RAG Markdown at `$5 / 1,000 pages`?**
-> Try [**PDF to Markdown & Scanned OCR Extractor for RAG & LLMs**](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor) on Apify Store (`pypdfium2` + local Tesseract OCR, `ocr_mode: "auto"`, built-in email/SSN/Luhn card redaction, SHA-256 page hashes). Live 20-PDF container benchmark: **100.0% word recall across all 16 single-column native, scanned, noisy, and hybrid test PDFs** with **0 PII leaks** (limitations on 2-column, dense ruled tables, and 90° sideways scans documented upfront).
+A **standalone, zero-dependency open-source local MCP server** (`bin/mcp-server.mjs`, MIT-licensed, runs 100% locally in Node.js 18+ or Docker without proxying to hosted servers), paired with **zero-auth Cloudflare Workers MCP sandboxes**, **7 BYOK n8n workflows**, and **cloud media/OCR Apify Actors**:
 
-This repository pairs that flagship cloud OCR & media suite with a **standalone, zero-dependency MIT local MCP server** (`bin/mcp-server.mjs`, runs 100% locally in Node.js 18+ or Docker):
-
-- **Flagship Cloud OCR & Media Actors (Apify Store, Pay-Per-Event)**: `pypdfium2` (Apache-2.0) + local Tesseract OCR for scanned PDFs (`$0.005/page`), LGPL FFmpeg video/audio processing (`$0.05/op`), and flat-rate Pillow WebP/AVIF resizing + responsive `srcset` (`$0.004/image`). No local binary setup and no charge on failed items.
 - **Standalone Local Open-Source MCP Server (`bin/mcp-server.mjs` & `Dockerfile`)**: Runs directly on your machine over stdio JSON-RPC 2.0 with **4 self-contained tools** (`audit_domain_dns_deliverability`, `dedupe_normalize_dataset`, `html_to_llm_markdown`, `rag_chunk_and_redact_pii`), zero external npm packages, and zero calls to QuantForge hosted infrastructure.
+- **Recurring Automation & Cloud Media Actors (Apify Store, Pay-Per-Event)**: Scheduled RSS/Atom AI digest batches, LGPL FFmpeg video/audio processing (`$0.05/op`), flat-rate Pillow WebP/AVIF resizing + `srcset` (`$0.004/image`), and self-contained Apify-pipeline PDF/OCR extraction (`pypdfium2` + Tesseract OSD/deskew/`--psm 3`, zero charge on blank/unreadable pages).
 - **Optional Remote MCP Sandboxes & `npx` Bridge**: Streamable HTTP MCP (`protocolVersion: "2025-03-26"`) endpoints for editor testing, 7 MIT BYOK n8n workflows, and reproducible benchmarks.
 
 ```bash
@@ -52,8 +49,8 @@ Runs completely locally in Node.js 18+ or the included `Dockerfile` (no API keys
 
 | # | Tool / Actor | What it does | Apify Store (Pay-Per-Event) | Base Price (GOLD -20%) |
 |---:|---|---|---|---|
-| **1** | **PDF to Markdown & Scanned OCR Extractor (Flagship)** | `pypdfium2` (Apache-2.0, zero AGPL deps) + automatic local Tesseract OCR (`ocr_mode: "auto"`) on scanned pages, heading outlines, SHA-256 page hashes, and email/SSN/Luhn card redaction (16/16 single-column & hybrid benchmark PDFs at 100% recall, 0 PII leaks) | [`quantforge_data/pdf-to-llm-markdown-extractor`](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor) | **`$0.005 / page`** (`$0.004` Gold) |
-| **2** | **FFmpeg Cloud Media MCP** | 8 ops (`probe`, `extract_audio`, `generate_thumbnail`, `extract_keyframes`, `trim`, `compress_video`, `transcode`, `create_gif`) on LGPL-2.1 FFmpeg (royalty-free WebM/VP9+Opus, up to 20 MB input) with `-map_metadata -1` GPS/author metadata stripping | [`quantforge_data/ffmpeg-cloud-media-mcp`](https://apify.com/quantforge_data/ffmpeg-cloud-media-mcp) | **`$0.05 / op`** (`$0.04` Gold) |
+| **1** | **FFmpeg Cloud Media MCP** | 8 ops (`probe`, `extract_audio`, `generate_thumbnail`, `extract_keyframes`, `trim`, `compress_video`, `transcode`, `create_gif`) on LGPL-2.1 FFmpeg (royalty-free WebM/VP9+Opus, up to 20 MB input) with `-map_metadata -1` GPS/author metadata stripping | [`quantforge_data/ffmpeg-cloud-media-mcp`](https://apify.com/quantforge_data/ffmpeg-cloud-media-mcp) | **`$0.05 / op`** (`$0.04` Gold) |
+| **2** | **PDF to Markdown & Scanned OCR Extractor** | Self-contained Apify-pipeline PDF extraction: `pypdfium2` (Apache-2.0) + local Tesseract OCR (OSD orientation, deskew, `--psm 3`), SHA-256 page hashes, Luhn PII redaction, and zero charge on blank/unreadable pages | [`quantforge_data/pdf-to-llm-markdown-extractor`](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor) | **`$0.005 / page`** (`$0.004` Gold) |
 | **3** | **Image WebP/AVIF Optimizer & EXIF Stripper** | Up to 50 images/batch, LANCZOS resize, WebP/AVIF/JPEG/PNG conversion, responsive `srcset` width variants, pixel-rebuild EXIF/GPS stripping, inline Base64 + SHA-256 at a flat per-image price | [`quantforge_data/image-webp-resize-exif-optimizer`](https://apify.com/quantforge_data/image-webp-resize-exif-optimizer) | **`$0.004 / image`** (`$0.0032` Gold) |
 
 > **Testing on Apify's free credit**: Every Apify Free account includes **$5/month in platform credit**—enough for roughly 100 FFmpeg cloud ops, 1,000 OCR PDF pages, or 1,250 WebP optimizations at $0 out-of-pocket.

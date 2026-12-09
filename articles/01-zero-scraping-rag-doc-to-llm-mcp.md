@@ -125,28 +125,20 @@ Response:
 }
 ```
 
-## Live 20-PDF Scanned OCR Benchmark (Dec 2026 Update)
+## Note on Scanned PDFs: Local Tesseract (`--psm 6` vs OSD + Deskew + `--psm 3`)
 
-HTML and plain text fit easily inside a Cloudflare Worker's 10ms CPU budget, but scanned PDFs do not. To handle image-only and hybrid PDFs with the exact same heading-outline + SHA-256 + Luhn PII redaction pipeline, we packaged [`pypdfium2`](https://github.com/pypdfium2-team/pypdfium2) (Apache-2.0, zero AGPL dependencies) + local **Tesseract OCR** (`ocr_mode: "auto"`, 180 DPI grayscale) into a stateless 512 MB container on Apify Store at **`$5.00 / 1,000 pages`** (`$0.005/page`, Gold `$0.004/page`).
+HTML and plain text fit easily inside a Cloudflare Worker's 10ms CPU budget, whereas scanned PDFs require a container runtime. When we benchmarked our Apify container (`pypdfium2` + local Tesseract) on a 20-PDF synthetic test suite, our initial `--psm 6` setup got 100% recall on clean single-column scans—but **collapsed on 2-column pages (`0%`), ruled tables (`8.6%`), 3° skew (`3.3%`), and 90° rotated pages (`0%`)**.
 
-Before recommending it for RAG ingestion, we benchmarked the live production container across a reproducible 20-PDF / 39-page corpus (contracts, receipts, noisy photocopies, low-contrast scans, hybrid digital+scanned packets, and hard layout stress tests):
+Adding `tesseract-ocr-osd` auto-rotation, lightweight Pillow projection deskew, `--psm 3` automatic page segmentation, and a **zero-charge guard for blank/unreadable pages** brought those four synthetic stress cases up to **97%–100% word recall** (with table grids still flattened to text; real camera scans and handwriting will score lower than synthetic renders).
 
-| Document Group | Docs (Pages) | Avg Word Recall | Median Wall Time (incl. cold start) | PII Redaction |
-|---|---:|---:|---:|---|
-| Native text PDFs (incl. 10-page manual) | 4 (14) | **100.0%** | 7.1s | PASS (0 leaks) |
-| Clean scanned PDFs (contracts, receipts, 9pt memo) | 6 (8) | **100.0%** | 7.5s | PASS (0 leaks) |
-| Noisy photocopy & faded low-contrast receipts | 2 (2) | **100.0%** | 17.6s | n/a |
-| Hybrid PDFs (native text + scanned signature pages) | 4 (11) | **100.0%** | 7.5s | PASS (0 leaks) |
-| Hard layout stress (2-col, ruled tables, 3° skew, 90° rotated) | 4 (4) | **3.0%** | 19.3s | n/a |
+If you call OCR APIs directly from backend code and need complex table reconstruction, dedicated cloud OCR or multimodal LLM APIs remain the better fit. If you already run pipelines inside Apify or n8n and want a self-contained PDF + PII-redaction step without adding another vendor key, that container is live at [apify.com/quantforge_data/pdf-to-llm-markdown-extractor](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor).
 
-**Honest takeaway**: For single-column business scans, receipts, compliance packets, and hybrid PDFs where you want deterministic SHA-256 page hashes + email/SSN/Luhn card redaction without paying `$25–$50 / 1,000 pages` to a Vision LLM API, local Tesseract hit **100.0% word recall across all 16 documents with zero PII leaks**. For 2-column academic PDFs, tightly ruled tables, or unrotated sideways scans, single-block Tesseract (`--psm 6`) degrades sharply and a layout model or VLM OCR is still the right tool.
+## Source & examples
 
-## Try it & source
+- **Standalone local MCP server, configs & 7 BYOK n8n workflows (MIT)**: [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub)
+- **Live catalog & benchmarks**: [quantforge-hub.quantforge-data.workers.dev](https://quantforge-hub.quantforge-data.workers.dev)
 
-- **Flagship PDF & Scanned OCR to RAG Markdown (`$0.005/page`, Batch + Standby REST + MCP)**: [apify.com/quantforge_data/pdf-to-llm-markdown-extractor](https://apify.com/quantforge_data/pdf-to-llm-markdown-extractor)
-- **Open-source local MCP server, configs & 7 n8n templates (MIT)**: [github.com/quantforge-data/quantforge-mcp-hub](https://github.com/quantforge-data/quantforge-mcp-hub)
-
-If you run into gnarly scanned PDFs, HTML tables, or Markdown edge cases in your RAG pipeline, drop an example in the comments—we're always looking for real inputs to test against.
+If you run into gnarly HTML tables, Markdown edge cases, or scanned-PDF layouts in your RAG pipeline, drop an example in the comments—we're always looking for real inputs to test against.
 
 ---
-*Note: Benchmark figures were measured directly against the live 512 MB production container on Dec 9, 2026. We use AI tools to help draft and organize these writeups, and verify the code and numbers ourselves.*
+*Note: Synthetic benchmark figures were measured on the live 512 MB Apify container on Dec 9, 2026. We use AI tools to help draft and organize these writeups, and verify the code and numbers ourselves.*
