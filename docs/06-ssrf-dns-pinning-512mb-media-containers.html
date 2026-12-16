@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixing DNS-Rebinding SSRF and 4 Traps in 512 MB Media Containers — QuantForge Engineering Notes</title>
+  <meta name="description" content="Why validating a URL with getaddrinfo() before calling urlopen() still leaks private IPs, plus four real traps we hit running FFmpeg, Tesseract OCR, and Pillow in 512 MB containers.">
+  <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/06-ssrf-dns-pinning-512mb-media-containers.html">
+  <link rel="alternate" type="application/rss+xml" title="QuantForge Engineering Notes" href="https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml">
+  <style>:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --code-bg: #f5f5f4;
+  --border: #e7e5e4;
+  --text: #1c1917;
+  --muted: #57534e;
+  --accent: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --surface: #1c1c1a;
+    --code-bg: #232320;
+    --border: #2e2e2a;
+    --text: #ecebe8;
+    --muted: #a1a09a;
+    --accent: #60a5fa;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site-head { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 36px; }
+header.site-head h1 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; }
+header.site-head p { margin: 0 0 14px; color: var(--muted); }
+nav.top-nav { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+nav.top-nav a { color: var(--muted); }
+nav.top-nav a:hover { color: var(--accent); }
+article h1 { font-size: 1.95rem; line-height: 1.28; letter-spacing: -0.02em; margin: 0 0 10px; }
+article h2 { font-size: 1.32rem; margin: 38px 0 12px; letter-spacing: -0.01em; }
+article h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+.cover { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 16px 0 24px; display: block; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 18px 0;
+  line-height: 1.5;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre code { background: none; padding: 0; font-size: 0.84rem; }
+blockquote {
+  border-left: 3px solid var(--border);
+  margin: 18px 0;
+  padding: 4px 16px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+.post-list { list-style: none; padding: 0; margin: 0; }
+.post-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-item:first-child { padding-top: 4px; }
+.post-item h2 { margin: 4px 0 8px; font-size: 1.22rem; line-height: 1.35; }
+.post-item h2 a { color: var(--text); }
+.post-item h2 a:hover { color: var(--accent); }
+.post-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.post-date { font-size: 0.83rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); }</style>
+</head>
+<body>
+  <main>
+    <nav class="top-nav">
+      <a href="./">← All notes</a>
+      <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
+      <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
+    </nav>
+    <article>
+      <div class="meta">2026-12-16 · security, docker, python, mcp</div>
+      <h1>Fixing DNS-Rebinding SSRF and 4 Traps in 512 MB Media Containers</h1>
+      <img class="cover" src="https://raw.githubusercontent.com/quantforge-data/quantforge-mcp-hub/main/assets/cover_devto_06_ssrf_512mb_containers_1200x675.png" alt="Fixing DNS-Rebinding SSRF and 4 Traps in 512 MB Media Containers">
+      <p>Most tutorials for &quot;safe URL fetching&quot; in Python and Node give the same two-step recipe: parse the hostname, run <code>socket.getaddrinfo()</code> to reject loopback, RFC 1918, and <code>169.254.169.254</code> addresses, and then pass the original URL to <code>urllib</code> or <code>fetch()</code>.</p>
+<p>While hardening three stateless media containers (FFmpeg 8.1, <code>pypdfium2</code> + Tesseract OCR, and Pillow 11.3) to run inside 512 MB memory caps on Apify Cloud, we wrote adversarial tests against that exact pattern. Two things broke immediately: DNS rebinding bypassed the check in milliseconds, and even after we fixed HTTP fetching, container-level traps (FFmpeg playlists, Docker <code>pipefail</code> exit code <code>141</code>, blank scanned PDF pages, and EXIF audit leaks) broke either security or unit economics.</p>
+<p>Here are the five concrete bugs we hit and the exact guards running in production today.</p>
+<h2>1. Closing the SSRF TOCTOU gap with per-hop DNS pinning</h2>
+<p>If you validate a hostname in step 1 and hand the URL string to an HTTP client in step 2, the client performs a <strong>second DNS lookup</strong>. An attacker controlling a domain with <code>TTL=0</code> can return a public IP during validation and <code>169.254.169.254</code> or <code>127.0.0.1</code> on the actual socket connect.</p>
+<p>The other common bypasses in naive validators are IPv4-mapped IPv6 addresses (<code>::ffff:127.0.0.1</code>), NAT64 translation prefixes (<code>64:ff9b::/96</code>), embedded credentials (<code>http://public.example@127.0.0.1/</code>), and unchecked HTTP <code>302</code> redirects pointing at internal hosts.</p>
+<p>Our fix across all three Python containers removes the second DNS lookup completely:</p>
+<ol>
+<li>Resolve the hostname once and validate every returned address (unwrapping <code>ipv4_mapped</code> and explicitly blocking <code>64:ff9b::/96</code>, loopback, private, link-local, multicast, reserved, and unspecified ranges).</li>
+<li>Store <code>(host, port) -&gt; pinned_ip</code> in a request-scoped map.</li>
+<li>Subclass <code>http.client.HTTPConnection</code> and <code>HTTPSConnection</code> so <code>connect()</code> opens a raw TCP socket directly to <code>pinned_ip</code>, then verifies <code>sock.getpeername()</code> again before TLS handshake.</li>
+<li>For HTTPS, wrap the pinned socket with <code>server_hostname=self.host</code> so SNI and certificate hostname verification still run against the original domain.</li>
+<li>Re-run the full resolve-and-pin step inside <code>HTTPRedirectHandler.redirect_request()</code> on every hop, capped at 5 redirects.</li>
+</ol>
+<pre><code>class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def __init__(self, host, port=None, *args, pinned_ips=None, **kwargs):
+        self._pinned_ips = pinned_ips if pinned_ips is not None else {}
+        super().__init__(host, port=port, *args, **kwargs)
+
+    def connect(self) -&gt; None:
+        key = (self.host.strip(&quot;[]&quot;).rstrip(&quot;.&quot;).lower(), int(self.port))
+        pinned_ip = self._pinned_ips.get(key)
+        if not pinned_ip:
+            raise ValueError(f&quot;Refusing unpinned HTTPS connection to {self.host}:{self.port}&quot;)
+        raw_sock = _connect_pinned_public_socket(
+            pinned_ip, self.port, self.timeout, self.source_address
+        )
+        try:
+            self.sock = self._context.wrap_socket(raw_sock, server_hostname=self.host)
+        except Exception:
+            raw_sock.close()
+            raise</code></pre>
+<p>This adds roughly 60 lines of standard-library Python, requires zero third-party HTTP libraries, and closes DNS rebinding across both direct fetches and redirect chains.</p>
+<h2>2. FFmpeg playlist SSRF and Docker <code>pipefail</code> SIGPIPE (exit 141)</h2>
+<p>Fixing your Python downloader is not enough when you hand the downloaded file to <code>ffmpeg</code> or <code>ffprobe</code>. By default, FFmpeg supports playlist and manifest demuxers (<code>hls</code>, <code>applehttp</code>, <code>concat</code>, <code>dash</code>). An attacker can upload a tiny 200-byte <code>.mp4</code> that is actually an <code>#EXTM3U</code> or <code>ffconcat</code> text file referencing <code>http://169.254.169.254/...</code> or <code>file:///etc/passwd</code>, and FFmpeg will happily fetch it itself.</p>
+<p>We locked FFmpeg down in four layers inside our 512 MB container:</p>
+<ul>
+<li><strong>Pre-exec header scan</strong>: inspect the first 1,024 bytes of the downloaded file and reject <code>#extm3u</code>, <code>ffconcat</code>, <code>&lt;mpd</code>, <code>&lt;!doctype</code>, <code>&lt;html</code>, <code>&lt;svg</code>, <code>file://</code>, <code>http://</code>, and <code>https://</code> before <code>ffprobe</code> ever runs.</li>
+<li><strong>Strict protocol whitelist &amp; demuxer blocklist</strong>: pass <code>-protocol_whitelist file</code> to every invocation, block <code>hls</code>, <code>applehttp</code>, <code>concat</code>, <code>dash</code>, <code>sdp</code>, <code>rtsp</code>, <code>rtp</code>, and <code>tty</code> after probing, and run all subprocesses with <code>shell=False</code> and a 90-second timeout.</li>
+<li><strong>Metadata stripping and LGPL-only codecs</strong>: pass <code>-map_metadata -1 -fflags +bitexact</code> to strip GPS coordinates and creator tags, and ship an official dynamically linked LGPLv2.1+ FFmpeg 8.1 build (VP9/Opus/MP3/WebP, verified at Docker build time to have neither <code>--enable-gpl</code> nor <code>--enable-nonfree</code>).</li>
+<li><strong>Hard resource caps</strong>: 20 MB streaming download limit, 10-minute max duration (<code>MAX_DURATION_SEC = 600.0</code>), 15-second max GIF, and 30 max keyframes.</li>
+</ul>
+<p>The build-time surprise was a classic shell bug. Inside our <code>Dockerfile</code> build check, we initially ran <code>ffmpeg -version | head -n 1</code> under <code>set -o pipefail</code>. Because <code>head -n 1</code> closes its stdin pipe immediately after the first line while <code>ffmpeg</code> is still writing build flags, <code>ffmpeg</code> exits with <strong>SIGPIPE (exit code <code>141</code>)</strong>, failing the container build even though the binary is healthy. Capturing the output into a variable fixed it cleanly:</p>
+<pre><code>RUN ver=&quot;$(ffmpeg -version)&quot; &amp;&amp; printf &#x27;%s\n&#x27; &quot;${ver%%$&#x27;\n&#x27;*}&quot; \
+    &amp;&amp; conf=&quot;$(ffmpeg -buildconf)&quot; \
+    &amp;&amp; ! grep -q -- &#x27;--enable-gpl&#x27; &lt;&lt;&lt; &quot;$conf&quot; \
+    &amp;&amp; ! grep -q -- &#x27;--enable-nonfree&#x27; &lt;&lt;&lt; &quot;$conf&quot;</code></pre>
+<h2>3. Scanned PDF OCR without AGPL lock-in or charging for blank pages</h2>
+<p>Most Python PDF-to-Markdown examples reach for PyMuPDF (<code>fitz</code>) or cloud VLM APIs. If you need a self-contained container with clean permissive licensing and zero outbound API dependencies, <strong><code>pypdfium2</code> (Apache-2.0 / BSD-3-Clause) + local Tesseract OCR (<code>--psm 3</code> + OSD deskew)</strong> runs comfortably in 512 MB RAM without AGPL obligations.</p>
+<p>The trap shows up on messy real-world scans and per-page billing:</p>
+<ul>
+<li>High-DPI scans can blow past 512 MB if you render unbounded page bitmaps. We cap rendering at <code>DEFAULT_OCR_DPI = 180</code>, <code>OCR_MAX_PIXELS = 25_000_000</code>, <code>MAX_PDF_BYTES = 25 MB</code>, <code>MAX_STREAM_DECOMPRESSED_BYTES = 20 MB</code> (FlateDecode zip-bomb guard), and a hard <code>OCR_DOC_DEADLINE_SEC = 45.0</code> per document.</li>
+<li>OSD orientation detection (<code>tesseract --psm 0</code>) occasionally misclassifies sparse pages, so we only apply rotation when confidence meets <code>OSD_MIN_CONFIDENCE = 3.0</code>.</li>
+<li>Blank or near-empty scanned pages (separator sheets, faint scanner noise) should <strong>never</strong> trigger a billable page event. We require at least <code>MIN_BILLABLE_CHARS = 15</code> and <code>MIN_BILLABLE_ALNUM = 8</code> before marking a page as billable; blank or unreadable pages still appear in the structural output with <code>&quot;billable&quot;: false</code> at <code>$0</code>.</li>
+</ul>
+<h2>4. Pillow WebP/AVIF + <code>srcset</code> EXIF stripping without leaking raw GPS</h2>
+<p>Stripping EXIF metadata in Pillow sounds trivial until you combine untrusted URLs, decompression bombs, and privacy audits:</p>
+<ul>
+<li>A 200 KB crafted PNG can decompress into hundreds of megabytes of RGBA pixels and OOM a 512 MB container. Setting <code>Image.MAX_IMAGE_PIXELS = 25_000_000</code> (alongside a 15 MB streaming download limit and <code>MAX_DIMENSION = 8192</code>) stops decompression bombs before pixel allocation.</li>
+<li>Simply omitting <code>exif=</code> on <code>img.save()</code> can still leave ICC/XMP chunks or ancillary metadata behind depending on format. Rebuilding a clean pixel buffer after <code>ImageOps.exif_transpose()</code> guarantees GPS, camera serials, and author tags are gone while preserving visual orientation.</li>
+<li>If your API returns an &quot;EXIF audit&quot; showing what was stripped, <strong>never echo raw GPS coordinates, owner names, or camera serial numbers back into logs or dataset rows</strong>. Our audit inspects IFD pointers (<code>0x8825</code> GPS, <code>0x8769</code> EXIF) and outputs counts and categories only (<code>gps_tags_stripped</code>, <code>camera_tags_stripped</code>), keeping the output PII-free by default.</li>
+</ul>
+<h2>Summary of production guardrails across all three containers</h2>
+<table><thead><tr><th>Container</th><th>Memory Cap</th><th>Input / Pixel Caps</th><th>Security &amp; Cost Guards</th></tr></thead><tbody><tr><td><strong>FFmpeg 8.1 (LGPL)</strong></td><td><code>512 MB</code></td><td><code>20 MB</code> download, <code>600s</code> max, <code>30</code> keyframes</td><td>Per-hop DNS pinning, <code>-protocol_whitelist file</code>, <code>#EXTM3U</code>/<code>ffconcat</code> header block, <code>-map_metadata -1</code></td></tr><tr><td><strong>PDF + Tesseract OCR</strong></td><td><code>512 MB</code></td><td><code>25 MB</code> PDF, <code>20 MB</code> FlateDecode, <code>25 MP</code> OCR, <code>45s</code> doc deadline</td><td>Per-hop DNS pinning, Apache-2.0 <code>pypdfium2</code>, zero charge on <code>&lt;15 chars</code> / <code>&lt;8 alnum</code> pages, Luhn PII redaction</td></tr><tr><td><strong>Pillow 11.3 WebP/AVIF</strong></td><td><code>512 MB</code></td><td><code>15 MB</code> download, <code>25 MP</code> pixels, <code>50</code> images/batch, <code>6</code> <code>srcset</code> widths</td><td>Per-hop DNS pinning, pixel-rebuild EXIF/GPS strip, count-only metadata audit</td></tr></tbody></table>
+<p>If you want to inspect the open-source local tools, n8n workflows, or test these cloud actors directly:</p>
+<ul>
+<li><strong>Open-source MIT repo (local stdio MCP server, benchmarks &amp; 7 n8n workflows)</strong>: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a></li>
+<li><strong>Cloud media &amp; OCR actors (FFmpeg, PDF OCR, WebP/AVIF)</strong>: <a href="https://apify.com/quantforge_data" rel="noopener">apify.com/quantforge_data</a></li>
+<li><strong>Live public telemetry &amp; engineering notes</strong>: <a href="https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=art6_512mb_containers" rel="noopener">quantforge-hub.quantforge-data.workers.dev/lab</a></li>
+</ul>
+<hr>
+<p><em>Note: All code snippets, limits, and build errors above come directly from our live containers and automated tests. We use AI tools to help draft and organize these writeups, and verify the data and code ourselves.</em></p>
+    </article>
+    <footer class="site-foot">
+      <p><a href="./">← Back to all notes</a> · <a href="./feed.xml">RSS</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">quantforge-mcp-hub</a></p>
+    </footer>
+  </main>
+</body>
+</html>

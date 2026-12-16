@@ -65,7 +65,7 @@ Runs completely locally in Node.js 18+ or the included `Dockerfile` (no API keys
 
 ### Engineering Notes & Telemetry
 
-- **[QuantForge Engineering Notes](https://quantforge-data.github.io/quantforge-mcp-hub/)** ([RSS](https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml) · [Hub `/lab`](https://quantforge-hub.quantforge-data.workers.dev/lab) · [日本語 `/lab/ja`](https://quantforge-hub.quantforge-data.workers.dev/lab/ja)): Primary numbers from checking 22 marketplace competitors, 2026 creator/API policy changes, live 20-PDF OCR container benchmarks, and real production bug postmortems.
+- **[QuantForge Engineering Notes](https://quantforge-data.github.io/quantforge-mcp-hub/)** ([RSS](https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml) · [Hub `/lab`](https://quantforge-hub.quantforge-data.workers.dev/lab) · [日本語 `/lab/ja`](https://quantforge-hub.quantforge-data.workers.dev/lab/ja)): Primary numbers from checking 22 marketplace competitors, 2026 creator/API policy changes, per-hop DNS-pinning SSRF & 512 MB container hardening notes, and real production bug postmortems.
 
 > **Compatibility / Archived Endpoints**: Earlier prototypes (`dataset-etl-dedupe-normalizer`, `sec-form-d-funding-leads`, `website-seo-llms-sitemap-auditor`, `tech-stack-security-headers-auditor`, `doc-to-llm-markdown-mcp`, `openfda-recall-enforcement-feed`, `us-federal-register-rules-feed`, and `quant-arb-risk-calc-mcp`) are no longer actively promoted (and `polymarket-inefficiency-scanner` is retired), but existing MCP configs remain supported via [QuantForge Hub](https://quantforge-hub.quantforge-data.workers.dev/#legacy-compat) and [`/connectors`](https://quantforge-hub.quantforge-data.workers.dev/connectors). Offline dataset dedupe/normalization remains built directly into `bin/mcp-server.mjs`.
 
@@ -126,7 +126,7 @@ Full client config files live in [`configs/`](./configs/):
 
 ## 3. Inspect Schemas & Test Online via Glama
 
-Every QuantForge Data remote MCP server is listed on [Glama MCP Connectors](https://quantforge-hub.quantforge-data.workers.dev/connectors) and indexed in [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers) and [Sagargupta16/awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers). Before wiring a server into your agent, you can:
+Every QuantForge Data remote MCP server is listed on [Glama MCP Connectors](https://quantforge-hub.quantforge-data.workers.dev/connectors) and indexed in [TensorBlock/awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers), [Sagargupta16/awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers), and [zhuima/awesome-cloudflare](https://github.com/zhuima/awesome-cloudflare). Before wiring a server into your agent, you can:
 
 - Browse each server's full tool schemas and verify its **Glama Quality Score (Grade A×8 / Grade B×2)**
 - Call every MCP tool interactively in the browser with the [Glama MCP Inspector](https://glama.ai/mcp/inspector)

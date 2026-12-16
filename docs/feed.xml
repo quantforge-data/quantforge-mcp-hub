@@ -5,6 +5,12 @@
   <link>https://quantforge-data.github.io/quantforge-mcp-hub/</link>
   <description>Practical engineering notes from building small MCP servers, Cloudflare Workers, and Apify tools.</description>
   <item>
+    <title>Fixing DNS-Rebinding SSRF and 4 Traps in 512 MB Media Containers</title>
+    <link>https://quantforge-data.github.io/quantforge-mcp-hub/06-ssrf-dns-pinning-512mb-media-containers.html</link>
+    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/06-ssrf-dns-pinning-512mb-media-containers.html</guid>
+    <description>Why validating a URL with getaddrinfo() before calling urlopen() still leaks private IPs, plus four real traps we hit running FFmpeg, Tesseract OCR, and Pillow in 512 MB containers.</description>
+  </item>
+  <item>
     <title>Checking 2026 Creator and Micro-API Platform Rules Before Building</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/05-2026-creator-api-economics-policy-audit.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/05-2026-creator-api-economics-policy-audit.html</guid>
