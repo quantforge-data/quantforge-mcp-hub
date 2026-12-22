@@ -358,6 +358,6 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "templateDescription": "Daily RSS/Atom/Podcast AI digest workflow powered by QuantForge rss-atom-ai-digest-reader ($0.00 edge API or $1.00 / 1,000 items on Apify PPE) + BYOK LLM summarization + Slack webhook + explicit error/fallback branches."
+    "templateDescription": "Daily RSS/Atom/Podcast AI digest workflow powered by QuantForge rss-atom-ai-digest-reader ($0.00 edge sandbox: 1 feed / 10 items, or $1.50 / 1,000 items on Apify PPE) + BYOK LLM summarization + Slack webhook + explicit error/fallback branches."
   }
 }

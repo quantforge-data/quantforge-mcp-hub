@@ -16,7 +16,7 @@
     },
     {
       "parameters": {
-        "content": "## Estimated Cost per 1,000 Audits\n- **QuantForge Edge API (`/v1/audit-batch` + `/v1/audit`)**: **$0.00 / 1,000 audits** (up to 50 domains/batch and 10 URLs/call on edge free tier).\n- **Apify Store Batch Upgrade**:\n  - `quantforge_data/domain-dns-rdap-deliverability-auditor`: **$2.00 / 1,000 domains** (`$0.002`/domain)\n  - `quantforge_data/website-seo-llms-sitemap-auditor`: **$5.00 / 1,000 site audits** (`$0.005`/audit)\n  - **Combined**: **$7.00 / 1,000 domain+site audits** FREE tier (BRONZE `$6.65`, SILVER `$5.95`, GOLD `$5.60` + `$0.00005` actor start).\n- **Privacy**: Strictly corporate domains & public pages; RDAP vCard/entities & email strings stripped (`pii_excluded: true`).",
+        "content": "## Estimated Cost per 1,000 Audits\n- **QuantForge Edge Free Sandbox (`/v1/audit-batch` + optional `/v1/audit`)**: **$0.00** (1 domain per request on the free DNS/RDAP edge sandbox; passing 2+ domains without a paid tier returns HTTP 402).\n- **Apify Store Batch Upgrade**:\n  - `quantforge_data/domain-dns-rdap-deliverability-auditor`: **$3.00 / 1,000 domains** (`$0.003`/domain, up to 50 domains/batch)\n  - `quantforge_data/website-seo-llms-sitemap-auditor` *(optional)*: **$5.00 / 1,000 site audits** (`$0.005`/audit)\n  - **Combined (if both used)**: **$8.00 / 1,000 domain+site audits** FREE tier (BRONZE `$7.60`, SILVER `$6.80`, GOLD `$6.40` + `$0.00005` actor start).\n- **Privacy**: Strictly corporate domains & public pages; RDAP vCard/entities & email strings stripped (`pii_excluded: true`).",
         "height": 320,
         "width": 470,
         "color": 6
@@ -64,7 +64,7 @@
             {
               "id": "cfg-domains",
               "name": "domains",
-              "value": "={{ ['cloudflare.com', 'stripe.com'] }}",
+              "value": "={{ ['cloudflare.com'] }}",
               "type": "array"
             },
             {
@@ -331,6 +331,6 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "templateDescription": "Weekly automated corporate domain DNS/RDAP/SPF/DMARC deliverability and Technical SEO/robots.txt/llms.txt regression monitor ($0.00 edge API or $7.00 / 1,000 combined audits on Apify PPE) with BYOK Slack/Ops webhook alerts and error handling."
+    "templateDescription": "Weekly automated corporate domain DNS/RDAP/SPF/DMARC deliverability and Technical SEO/robots.txt/llms.txt regression monitor ($0.00 single-domain edge sandbox, $3.00 / 1,000 domains on Apify PPE, or $8.00 / 1,000 combined with optional SEO audit) with BYOK Slack/Ops webhook alerts and error handling."
   }
 }
