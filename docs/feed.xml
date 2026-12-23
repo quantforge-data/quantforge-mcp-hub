@@ -5,6 +5,12 @@
   <link>https://quantforge-data.github.io/quantforge-mcp-hub/</link>
   <description>Practical engineering notes from building small MCP servers, Cloudflare Workers, and Apify tools.</description>
   <item>
+    <title>Why new Map() Rate Limits Fail on Cloudflare Workers (and Our $0 SQLite DO Fix)</title>
+    <link>https://quantforge-data.github.io/quantforge-mcp-hub/07-sqlite-durable-objects-rate-limit-402-telemetry.html</link>
+    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/07-sqlite-durable-objects-rate-limit-402-telemetry.html</guid>
+    <description>Replacing isolate-local Map rate limits with a $0 SQLite Durable Object, non-sampled 402 funnel telemetry, zero-cost /health checks, and UTM allowlisting.</description>
+  </item>
+  <item>
     <title>Fixing DNS-Rebinding SSRF and 4 Traps in 512 MB Media Containers</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/06-ssrf-dns-pinning-512mb-media-containers.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/06-ssrf-dns-pinning-512mb-media-containers.html</guid>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why new Map() Rate Limits Fail on Cloudflare Workers (and Our $0 SQLite DO Fix) — QuantForge Engineering Notes</title>
+  <meta name="description" content="Replacing isolate-local Map rate limits with a $0 SQLite Durable Object, non-sampled 402 funnel telemetry, zero-cost /health checks, and UTM allowlisting.">
+  <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/07-sqlite-durable-objects-rate-limit-402-telemetry.html">
+  <link rel="alternate" type="application/rss+xml" title="QuantForge Engineering Notes" href="https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml">
+  <style>:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --code-bg: #f5f5f4;
+  --border: #e7e5e4;
+  --text: #1c1917;
+  --muted: #57534e;
+  --accent: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --surface: #1c1c1a;
+    --code-bg: #232320;
+    --border: #2e2e2a;
+    --text: #ecebe8;
+    --muted: #a1a09a;
+    --accent: #60a5fa;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site-head { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 36px; }
+header.site-head h1 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; }
+header.site-head p { margin: 0 0 14px; color: var(--muted); }
+nav.top-nav { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+nav.top-nav a { color: var(--muted); }
+nav.top-nav a:hover { color: var(--accent); }
+article h1 { font-size: 1.95rem; line-height: 1.28; letter-spacing: -0.02em; margin: 0 0 10px; }
+article h2 { font-size: 1.32rem; margin: 38px 0 12px; letter-spacing: -0.01em; }
+article h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+.cover { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 16px 0 24px; display: block; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 18px 0;
+  line-height: 1.5;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre code { background: none; padding: 0; font-size: 0.84rem; }
+blockquote {
+  border-left: 3px solid var(--border);
+  margin: 18px 0;
+  padding: 4px 16px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+.post-list { list-style: none; padding: 0; margin: 0; }
+.post-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-item:first-child { padding-top: 4px; }
+.post-item h2 { margin: 4px 0 8px; font-size: 1.22rem; line-height: 1.35; }
+.post-item h2 a { color: var(--text); }
+.post-item h2 a:hover { color: var(--accent); }
+.post-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.post-date { font-size: 0.83rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); }</style>
+</head>
+<body>
+  <main>
+    <nav class="top-nav">
+      <a href="./">← All notes</a>
+      <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub</a>
+      <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://apify.com/quantforge_data" rel="noopener">Apify</a>
+    </nav>
+    <article>
+      <div class="meta">2026-12-23 · cloudflare, serverless, mcp, telemetry</div>
+      <h1>Why new Map() Rate Limits Fail on Cloudflare Workers (and Our $0 SQLite DO Fix)</h1>
+      <img class="cover" src="https://raw.githubusercontent.com/quantforge-data/quantforge-mcp-hub/main/assets/cover_devto_07_sqlite_do_402_1200x675.png" alt="Why new Map() Rate Limits Fail on Cloudflare Workers (and Our $0 SQLite DO Fix)">
+      <p>Most tutorials for adding a rate limit to a Cloudflare Worker still show the same ten-line pattern: drop a module-scope <code>const buckets = new Map()</code> at the top of <code>index.js</code>, increment a counter per IP, and read Cloudflare&#x27;s GraphQL analytics later to see how many real users hit your API.</p>
+<p>When we audited three live MCP and REST Workers (<code>rss-atom-ai-digest-reader</code>, <code>domain-dns-rdap-deliverability-auditor</code>, and <code>academic-research-papers-mcp</code>) running on the <code>$0.00/mo</code> Workers Free tier, that default setup broke on three fronts at once: isolate evictions silently wiped per-IP daily quotas, raw GraphQL request counts (<code>~28,859 req/7d</code> across the three scripts) were too noisy to separate tool calls from crawlers and probes, and a denylist-based UTM filter let <code>38</code> unverified <code>ai-powered</code> hits pass as &quot;external&quot; traffic alongside only <code>11</code> verified referrals.</p>
+<p>We replaced the in-memory <code>Map</code> with a single SQLite-backed Durable Object (<code>EdgeGuardDO</code>) on the Workers Free tier, added non-sampled daily funnel counters without touching DO quota on <code>/health</code> probes, standardized our HTTP <code>402</code> / MCP <code>-32002</code> error contract, and switched referral tracking to a strict allowlist. Here is the exact code, the free-tier budget math, and the honest trade-offs.</p>
+<h2>1. The <code>$0/mo</code> SQLite Durable Object budget</h2>
+<p>On the Workers Free plan, Cloudflare allows SQLite-backed Durable Objects (legacy key-value DOs are Paid-only) with daily limits resetting at <code>00:00 UTC</code>:</p>
+<table><thead><tr><th>Resource</th><th>Workers Free Limit</th><th>How <code>EdgeGuardDO</code> uses it</th></tr></thead><tbody><tr><td>Requests</td><td><code>100,000 / day</code></td><td>1 DO request per free tool call (<code>/check-rl</code>) + 1 async write on <code>402</code> (<code>/inc</code>)</td></tr><tr><td>Duration</td><td><code>13,000 GB-s / day</code></td><td>Sub-millisecond SQLite upserts; idle hibernation incurs zero duration</td></tr><tr><td>Rows read</td><td><code>5,000,000 / day</code></td><td>Single primary-key lookup per call (<code>ip_hash</code>)</td></tr><tr><td>Rows written</td><td><code>100,000 / day</code></td><td>1–2 upserts per tool call; lazy prune runs once per UTC day</td></tr><tr><td>SQL stored data</td><td><code>5 GB</code></td><td>Daily <code>rl_buckets</code> + 14-day <code>funnel_daily</code> rolling table</td></tr></tbody></table>
+<p>Wiring it up in <code>wrangler.jsonc</code> takes six lines:</p>
+<pre><code>&quot;durable_objects&quot;: {
+  &quot;bindings&quot;: [
+    { &quot;name&quot;: &quot;EDGE_GUARD_DO&quot;, &quot;class_name&quot;: &quot;EdgeGuardDO&quot; }
+  ]
+},
+&quot;migrations&quot;: [
+  { &quot;tag&quot;: &quot;v1&quot;, &quot;new_sqlite_classes&quot;: [&quot;EdgeGuardDO&quot;] }
+]</code></pre>
+<h2>2. Two tiny tables, hashed IPs, and zero-cost <code>/health</code></h2>
+<p>Inside <code>EdgeGuardDO</code>, we keep two SQLite tables:</p>
+<ul>
+<li><code>rl_buckets</code> stores truncated <code>SHA-256</code> IP hashes (first 16 bytes -&gt; 32 hex chars, zero raw IP persistence) with minute (<code>20 req/min</code>) and day (<code>60 req/day</code>) counters.</li>
+<li><code>funnel_daily</code> stores allowlisted event counts per UTC day (<code>free_calls_total</code>, <code>free_402_emitted</code>, <code>free_429_emitted</code>, and <code>polar_validate_*</code> for Bearer key checks).</li>
+</ul>
+<p>To keep storage tiny and avoid Cron overhead, old rows are pruned lazily on the first request of each new UTC day (<code>DELETE FROM rl_buckets WHERE day_win &lt; ?</code> and <code>DELETE FROM funnel_daily WHERE day &lt; ?</code> with a 14-day retention window).</p>
+<pre><code>_ensureSchema() {
+  if (this._inited) return;
+  this.ctx.storage.sql.exec(
+    &#x27;CREATE TABLE IF NOT EXISTS rl_buckets (ip_hash TEXT PRIMARY KEY, min_win INTEGER NOT NULL, min_cnt INTEGER NOT NULL, day_win INTEGER NOT NULL, day_cnt INTEGER NOT NULL)&#x27;
+  );
+  this.ctx.storage.sql.exec(
+    &#x27;CREATE TABLE IF NOT EXISTS funnel_daily (day TEXT NOT NULL, metric TEXT NOT NULL, cnt INTEGER NOT NULL, PRIMARY KEY (day, metric))&#x27;
+  );
+  this._inited = true;
+}
+
+_incMetric(dayStr, metric, n = 1) {
+  if (!EDGE_GUARD_ALLOWED_METRICS.has(metric)) return;
+  const delta = Math.max(1, Math.min(100, Math.trunc(Number(n) || 1)));
+  this.ctx.storage.sql.exec(
+    &#x27;INSERT INTO funnel_daily (day, metric, cnt) VALUES (?, ?, ?) ON CONFLICT(day, metric) DO UPDATE SET cnt = cnt + excluded.cnt&#x27;,
+    dayStr,
+    metric,
+    delta
+  );
+}</code></pre>
+<p>The subtle cost trap is uptime monitoring. If <code>GET /health</code> queries the Durable Object every time a bot, monitor, or scanner polls your root health endpoint, you burn DO requests on zero-value traffic. Instead, plain <code>GET /health</code> only checks whether the binding exists (<code>rl_backend: getEdgeGuardStub(env) ? &#x27;sqlite_do&#x27; : &#x27;memory&#x27;</code>). Only an explicit <code>GET /health?telemetry=1</code> reads <code>funnel_daily</code> from SQLite.</p>
+<h2>3. GraphQL traffic vs actual tool calls (why sampling lies)</h2>
+<p>Comparing raw Cloudflare GraphQL <code>cf_requests_7d</code> against our non-sampled <code>EdgeGuardDO</code> counters makes the gap impossible to ignore. Note the windows carefully: <code>cf_requests_7d</code> spans 7 days, whereas <code>EdgeGuardDO</code> went live on <code>2026-12-21</code> (just over 2 days of data through <code>2026-12-23</code>), and those small tool-call counts <strong>include our own post-deploy smoke checks</strong>:</p>
+<table><thead><tr><th>Worker</th><th><code>cf_requests_7d</code> (noisy, sampled)</th><th><code>cf_requests_24h</code></th><th>DO <code>free_calls_total</code> (<code>12-21..12-23</code>)</th><th>DO <code>free_402_emitted</code></th><th>DO <code>free_429_emitted</code></th></tr></thead><tbody><tr><td><code>rss-atom-ai-digest-reader</code></td><td><code>8,499</code></td><td><code>1,191</code></td><td><code>7</code></td><td><code>2</code></td><td><code>0</code></td></tr><tr><td><code>domain-dns-rdap-deliverability-auditor</code></td><td><code>8,428</code></td><td><code>1,150</code></td><td><code>5</code></td><td><code>1</code></td><td><code>0</code></td></tr><tr><td><code>academic-research-papers-mcp</code></td><td><code>11,932</code></td><td><code>1,674</code></td><td><code>8</code></td><td><code>1</code></td><td><code>0</code></td></tr></tbody></table>
+<p>Even accounting for the shorter 2-day window, raw Worker traffic runs above <code>1,150–1,674 req/24h</code> per endpoint while actual sandbox tool calls are in the single digits per day. Making pricing or scaling decisions from adaptive-sampled edge request totals would have been pure guesswork.</p>
+<h2>4. Denylist vs allowlist in UTM attribution</h2>
+<p>The exact same measurement mistake showed up on our public metrics JSON (<code>/lab/metrics.json</code>). We originally calculated <code>external_utm_clicks_total</code> with a denylist of internal sources (<code>lab_en</code>, <code>lab_ja</code>, <code>internal_probe</code>, <code>hub</code>, <code>self</code>, plus <code>*_unlock</code>).</p>
+<p>When we inspected <code>utm_by_source</code> on <code>2026-12-23</code>, an unverified external tag (<code>ai-powered</code>) had climbed to <strong><code>38</code> of <code>49</code></strong> &quot;external&quot; clicks (<code>77.6%</code>), dwarfing our verified referrals (<code>11</code> total):</p>
+<ul>
+<li><code>github_pages</code>: <code>5</code></li>
+<li><code>devto_en</code>: <code>3</code></li>
+<li><code>github_hub</code>: <code>3</code></li>
+<li><code>ai-powered</code> (unverified, slipped past denylist): <code>38</code></li>
+<li>Internal sources excluded: <code>10</code> (<code>lab_ja=3</code>, <code>lab_en=3</code>, <code>dns_pro_unlock=2</code>, <code>kit_unlock=2</code>)</li>
+</ul>
+<p>Switching to an explicit allowlist (<code>VERIFIED_OWN_CHANNEL_UTM_SOURCES</code>: <code>devto_en</code>, <code>devto_ja</code>, <code>github_pages</code>, <code>github_hub</code>, <code>n8n_template</code>, <code>glama</code>, <code>mcpso</code>) immediately stopped unverified query strings from inflating referral reporting.</p>
+<h2>5. Consistent HTTP <code>402</code> / MCP <code>-32002</code> upsell contracts (and fail-closed billing)</h2>
+<p>Once you can actually count <code>free_402_emitted</code>, the free-tier limit response needs to be consistent across both REST and MCP transports so clients can handle upgrades deterministically:</p>
+<ul>
+<li><strong>HTTP REST</strong>: status <code>402</code> with <code>x-quantforge-upgrade-url</code> header and structured JSON payload containing <code>upgrade_url</code> and the exact limit that tripped.</li>
+<li><strong>MCP JSON-RPC (<code>POST /mcp</code>)</strong>: HTTP <code>402</code> with JSON-RPC error code <code>-32002</code> (and <code>-32029</code> on rate-limit <code>429</code>), passing the identical upgrade payload inside <code>error.data</code>.</li>
+<li><strong>Fail-closed billing readiness</strong>: on <code>domain-dns-rdap-deliverability-auditor</code>, <code>direct_billing_ready</code> and <code>direct_subscription.active</code> stay <code>false</code> unless <code>POLAR_ORGANIZATION_ID</code>, <code>POLAR_CHECKOUT_URL</code>, and <code>POLAR_BILLING_ACTIVE === &#x27;1&#x27;</code> are all explicitly set. An unverified test-mode organization never advertises itself as ready to accept live payments.</li>
+</ul>
+<h2>6. Honest trade-offs of a single global DO shard</h2>
+<p>We chose <code>env.EDGE_GUARD_DO.idFromName(&#x27;edge_guard_v1&#x27;)</code> — one global Durable Object per Worker — for two practical reasons: strict cross-colo quota accuracy and a single SQLite read for <code>/health?telemetry=1</code>.</p>
+<p>The downsides are real:</p>
+<ol>
+<li><strong>Cross-region latency</strong>: requests arriving far from the DO&#x27;s placement pay one extra RTT for <code>/check-rl</code>.</li>
+<li><strong>Single-object write ceiling</strong>: fine for free sandboxes capped at <code>60 req/day/IP</code> and single-digit daily calls, not for high-QPS public APIs. If traffic grows past hobby scale, shard <code>rl_buckets</code> by the first byte of <code>ip_hash</code> (e.g., 16 or 256 shards) while keeping daily counters aggregated asynchronously.</li>
+<li><strong>Graceful fallback</strong>: if the DO stub is unbound or throws, <code>checkFreeEdgeRateLimitAsync()</code> falls back to the in-memory limiter rather than taking down healthy traffic, while <code>/health</code> exposes <code>rl_backend: &quot;memory&quot;</code> so regressions are immediately visible.</li>
+</ol>
+<p>If you want to inspect the open-source local MCP server, n8n workflow templates, or try the live endpoints:</p>
+<ul>
+<li><strong>Open-source MIT repo (local stdio MCP server &amp; 7 n8n workflows)</strong>: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a></li>
+<li><strong>Cloud batch &amp; media actors</strong>: <a href="https://apify.com/quantforge_data" rel="noopener">apify.com/quantforge_data</a></li>
+<li><strong>Live telemetry &amp; engineering notes</strong>: <a href="https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=art7_sqlite_do" rel="noopener">quantforge-hub.quantforge-data.workers.dev/lab</a></li>
+</ul>
+<hr>
+<p><em>Note: All metrics, code snippets, and free-tier quotas above come directly from official Cloudflare docs and our live Worker logs. We use AI tools to help draft and organize these writeups, and verify the data and code ourselves.</em></p>
+    </article>
+    <footer class="site-foot">
+      <p><a href="./">← Back to all notes</a> · <a href="./feed.xml">RSS</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">quantforge-mcp-hub</a></p>
+    </footer>
+  </main>
+</body>
+</html>
