@@ -5,6 +5,12 @@
   <link>https://quantforge-data.github.io/quantforge-mcp-hub/</link>
   <description>Practical engineering notes from building small MCP servers, Cloudflare Workers, and Apify tools.</description>
   <item>
+    <title>5 Bugs We Caught Auditing a Scheduled Cloudflare Worker Before Deploy</title>
+    <link>https://quantforge-data.github.io/quantforge-mcp-hub/08-workers-free-50-subrequest-alarm-webhooks.html</link>
+    <guid>https://quantforge-data.github.io/quantforge-mcp-hub/08-workers-free-50-subrequest-alarm-webhooks.html</guid>
+    <description>Fixing the 50-subrequest Durable Object alarm cliff, silent Slack/Discord webhook drops, fail-open Polar re-validation, MCP 404s, and cross-product key bleed.</description>
+  </item>
+  <item>
     <title>Why new Map() Rate Limits Fail on Cloudflare Workers (and Our $0 SQLite DO Fix)</title>
     <link>https://quantforge-data.github.io/quantforge-mcp-hub/07-sqlite-durable-objects-rate-limit-402-telemetry.html</link>
     <guid>https://quantforge-data.github.io/quantforge-mcp-hub/07-sqlite-durable-objects-rate-limit-402-telemetry.html</guid>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5 Bugs We Caught Auditing a Scheduled Cloudflare Worker Before Deploy — QuantForge Engineering Notes</title>
+  <meta name="description" content="Fixing the 50-subrequest Durable Object alarm cliff, silent Slack/Discord webhook drops, fail-open Polar re-validation, MCP 404s, and cross-product key bleed.">
+  <link rel="canonical" href="https://quantforge-data.github.io/quantforge-mcp-hub/08-workers-free-50-subrequest-alarm-webhooks.html">
+  <link rel="alternate" type="application/rss+xml" title="QuantForge Engineering Notes" href="https://quantforge-data.github.io/quantforge-mcp-hub/feed.xml">
+  <style>:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --code-bg: #f5f5f4;
+  --border: #e7e5e4;
+  --text: #1c1917;
+  --muted: #57534e;
+  --accent: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --surface: #1c1c1a;
+    --code-bg: #232320;
+    --border: #2e2e2a;
+    --text: #ecebe8;
+    --muted: #a1a09a;
+    --accent: #60a5fa;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site-head { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 36px; }
+header.site-head h1 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; }
+header.site-head p { margin: 0 0 14px; color: var(--muted); }
+nav.top-nav { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+nav.top-nav a { color: var(--muted); }
+nav.top-nav a:hover { color: var(--accent); }
+article h1 { font-size: 1.95rem; line-height: 1.28; letter-spacing: -0.02em; margin: 0 0 10px; }
+article h2 { font-size: 1.32rem; margin: 38px 0 12px; letter-spacing: -0.01em; }
+article h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+.cover { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 16px 0 24px; display: block; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 18px 0;
+  line-height: 1.5;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre code { background: none; padding: 0; font-size: 0.84rem; }
+blockquote {
+  border-left: 3px solid var(--border);
+  margin: 18px 0;
+  padding: 4px 16px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+.post-list { list-style: none; padding: 0; margin: 0; }
+.post-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-item:first-child { padding-top: 4px; }
+.post-item h2 { margin: 4px 0 8px; font-size: 1.22rem; line-height: 1.35; }
+.post-item h2 a { color: var(--text); }
+.post-item h2 a:hover { color: var(--accent); }
+.post-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.post-date { font-size: 0.83rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+footer.site-foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); }</style>
+</head>
+<body>
+  <main>
+    <nav class="top-nav">
+      <a href="./">← All Notes</a>
+      <a href="https://quantforge-hub.quantforge-data.workers.dev" rel="noopener">Tools Hub</a>
+      <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">GitHub Repo</a>
+      <a href="https://apify.com/quantforge_data" rel="noopener">Apify Store</a>
+      <a href="https://dev.to/quantforgedata" rel="noopener">Dev.to</a>
+      <a href="./feed.xml">RSS</a>
+    </nav>
+    <article>
+      <div class="meta">2026-12-30 · cloudflare, serverless, webhooks, mcp</div>
+      <h1>5 Bugs We Caught Auditing a Scheduled Cloudflare Worker Before Deploy</h1>
+      <img class="cover" src="https://raw.githubusercontent.com/quantforge-data/quantforge-mcp-hub/main/assets/cover_devto_08_alarm_subrequests_1200x675.png" alt="5 Bugs We Caught Auditing a Scheduled Cloudflare Worker Before Deploy">
+<p>Most tutorials for building a scheduled SaaS monitor on Cloudflare Workers and Durable Objects leave you with the same clean sketch: store each customer&#x27;s watches in SQLite, wake up in <code>alarm()</code> to fetch every due target in a loop, POST a JSON payload to the customer&#x27;s webhook URL, and pause polling if a daily license check returns HTTP <code>401</code>.</p>
+<p>When we audited our staged stateful DNS and RSS change-monitor Worker (<code>quantforge-watch-worker</code>) against the real <code>$0.00/mo</code> Workers Free limits before deploying it, all five parts of that sketch broke under edge cases that our original 7-test smoke suite never touched. None required a paid plan to fix, and every single one would have caused silent data loss, zombie polling, or broken client setup in production.</p>
+<p>Here are the five bugs we found, the exact patches we shipped (now verified by 10 real SQLite unit tests using <code>node:sqlite</code>), and the honest trade-offs that remain.</p>
+<h2>1. The 50-subrequest cliff and alarm herding</h2>
+<p>Each domain DNS watch issues <strong>4 DoH lookups</strong> (<code>TXT</code>, <code>_dmarc</code>, <code>MX</code>, <code>default._bimi</code>) plus <strong>1 optional webhook POST</strong> — up to 5 outbound subrequests per watch. On Cloudflare Workers Free, a single invocation gets <strong>50 external subrequests</strong> total.</p>
+<p>Our original <code>alarm()</code> ran an unbounded <code>SELECT</code> with no <code>ORDER BY</code> and processed every due watch in one turn. With 13+ due DNS watches, watch #13 threw past the subrequest ceiling, got caught and marked <code>last_status=&#x27;error&#x27;</code>, and had its <code>next_run_at</code> reset to <code>nowMs + interval</code> — herding the whole batch onto the exact same future timestamp so the tail starved forever.</p>
+<p>We capped each alarm invocation at <code>MAX_WATCHES_PER_ALARM = 8</code> (at most 40 subrequests), reserved <code>subrequestsLeft = 45</code>, ordered oldest-first, added deterministic jitter (<code>0..30s</code>), and scheduled a 60-second continuation alarm whenever a backlog remains:</p>
+<pre><code class="language-javascript">const MAX_WATCHES_PER_ALARM = 8; // &lt;= 8 DNS watches * 4 DoH + 1 webhook = 40 subrequests (&lt; 50 Free limit)
+
+function deterministicJitterMs(id) {
+  let h = 0;
+  const s = String(id || &#x27;&#x27;);
+  for (let i = 0; i &lt; s.length; i += 1) {
+    h = (h * 31 + s.charCodeAt(i)) &gt;&gt;&gt; 0;
+  }
+  return (h % 31) * 1000;
+}
+
+// Inside alarm(): oldest due watches first, bounded subrequest budget
+let subrequestsLeft = 45;
+const due = this.ctx.storage.sql
+  .exec(
+    &#x27;SELECT id, kind, target, interval_sec, webhook_url, webhook_secret FROM watches WHERE next_run_at &lt;= ? ORDER BY next_run_at ASC LIMIT ?&#x27;,
+    nowMs,
+    MAX_WATCHES_PER_ALARM
+  )
+  .toArray();</code></pre>
+<h2>2. Silent Slack/Discord 4xx drops and fake &quot;retry&quot; logging</h2>
+<p>If you POST a custom JSON object (<code>{ watch_id, severity, changes }</code>) straight to a Slack Incoming Webhook (<code>hooks.slack.com</code>) or a Discord webhook (<code>discord.com</code>), both endpoints reject it with HTTP <code>4xx</code> because Slack expects <code>{ text }</code> and Discord expects <code>{ content }</code>. Worse, our first draft only logged <code>delivered = 0</code> in SQLite with no retry queue — any transient <code>500</code> permanently dropped the alert.</p>
+<p>We added two small fixes:</p>
+<ul>
+<li><strong><code>formatOutboundWebhookPayload()</code></strong> detects Slack and Discord hosts and wraps the alert summary in <code>{ text }</code> or <code>{ content }</code> (capped at 1,900 chars for Discord) while keeping structured JSON for generic HTTPS endpoints.</li>
+<li><strong>A bounded SQLite retry queue</strong> stored right inside <code>alert_log</code> (<code>retry_count</code>, <code>next_retry_at</code>, <code>payload_json</code>, <code>webhook_url</code>, <code>webhook_secret</code>) with exponential backoff (<code>60s</code>, <code>300s</code>, <code>1800s</code>, max 3 attempts), processed at the top of <code>alarm()</code> before polling new watches.</li>
+</ul>
+<pre><code class="language-javascript">function formatOutboundWebhookPayload(webhookUrl, eventObj) {
+  let host = &#x27;&#x27;;
+  try { host = new URL(webhookUrl).hostname.toLowerCase(); } catch { host = &#x27;&#x27;; }
+  const label = eventObj.kind === &#x27;dns&#x27;
+    ? `DNS change on ${eventObj.domain} (${eventObj.severity}): ${(eventObj.changes || []).map((c) =&gt; c.field || c.type || &#x27;change&#x27;).join(&#x27;, &#x27;)}`
+    : `New RSS item(s) on ${eventObj.url}: ${(eventObj.added || []).length} item(s)`;
+  if (host === &#x27;hooks.slack.com&#x27;) {
+    return JSON.stringify({ text: `[QuantForge Watch] ${label}` });
+  }
+  if (host === &#x27;discord.com&#x27; || host === &#x27;discordapp.com&#x27; || host.endsWith(&#x27;.discord.com&#x27;)) {
+    return JSON.stringify({ content: `[QuantForge Watch] ${label}`.slice(0, 1900) });
+  }
+  return JSON.stringify(eventObj);
+}</code></pre>
+<h2>3. Fail-open 24-hour license re-validation</h2>
+<p>Our <code>TenantWatchDO.alarm()</code> re-validates the stored Polar.sh license key every 24 hours so revoked subscriptions stop consuming polls. The bug was subtle: we only stopped the alarm when <code>check.status === 401</code>. If Polar returned <code>503</code> (upstream outage, network error, or a misconfigured <code>POLAR_LICENSE_BENEFIT_ID</code> secret), the code happily pushed <code>next_revalidate_at</code> out another 24 hours and kept polling indefinitely — turning a fail-closed check into fail-open forever.</p>
+<p>We added a bounded 72-hour grace window (<code>REVALIDATE_MAX_GRACE_MS = 72 * 60 * 60 * 1000</code>) with hourly retries. Real transient outages recover automatically without knocking paying customers offline, while sustained <code>503</code> or missing secrets cleanly fail closed with <code>REVALIDATE_GRACE_EXCEEDED</code>:</p>
+<pre><code class="language-javascript">if (check.ok) {
+  this.setMeta(&#x27;revalidate_first_error_at&#x27;, &#x27;&#x27;);
+  this.setMeta(&#x27;next_revalidate_at&#x27;, String(nowMs + REVALIDATE_INTERVAL_MS));
+} else if (check.status === 401) {
+  this.setMeta(&#x27;subscription_active&#x27;, &#x27;0&#x27;);
+  if (typeof this.ctx.storage.deleteAlarm === &#x27;function&#x27;) {
+    await this.ctx.storage.deleteAlarm();
+  }
+  return { stopped: true, reason: check.errorCode };
+} else {
+  const firstErr = Number(this.getMeta(&#x27;revalidate_first_error_at&#x27;) || &#x27;0&#x27;) || nowMs;
+  this.setMeta(&#x27;revalidate_first_error_at&#x27;, String(firstErr));
+  if (nowMs - firstErr &gt;= REVALIDATE_MAX_GRACE_MS) {
+    this.setMeta(&#x27;subscription_active&#x27;, &#x27;0&#x27;);
+    if (typeof this.ctx.storage.deleteAlarm === &#x27;function&#x27;) {
+      await this.ctx.storage.deleteAlarm();
+    }
+    return { stopped: true, reason: &#x27;REVALIDATE_GRACE_EXCEEDED&#x27; };
+  }
+  this.setMeta(&#x27;next_revalidate_at&#x27;, String(nowMs + REVALIDATE_RETRY_INTERVAL_MS));
+}</code></pre>
+<h2>4. MCP <code>tools/list</code> with no <code>tools/call</code> (and <code>404</code> on <code>notifications/initialized</code>)</h2>
+<p>Our first staged <code>/mcp</code> handler answered <code>initialize</code> and advertised three tools (<code>check_watch_once</code>, <code>add_watch</code>, <code>list_watches</code>) in <code>tools/list</code>, yet fell through to HTTP <code>404</code> / <code>-32601 Method not found</code> for both <code>notifications/initialized</code> and <code>tools/call</code>. Standard MCP clients either abort right after handshake or show dead tools.</p>
+<p>Adding explicit <code>202</code> handling for <code>notifications/initialized</code> and wiring <code>tools/call</code> to the same handlers (mapping HTTP <code>402</code> to JSON-RPC <code>-32002</code>) fixed the handshake end-to-end and kept REST and MCP billing boundaries identical.</p>
+<h2>5. Cross-product Polar key bleed and privacy-safe funnel counting</h2>
+<p>Two last boundary bugs surfaced when we checked the rest of our shared organization:</p>
+<ul>
+<li><strong>One-way <code>benefit_id</code> isolation</strong>: On Polar.sh, sharing one organization across multiple products lets any org-wide license key validate everywhere unless <strong>every</strong> product sends <code>benefit_id</code>. Setting <code>&quot;POLAR_REQUIRE_BENEFIT_ID&quot;: &quot;1&quot;</code> fail-closed (HTTP <code>503</code> when unset) in both <code>quantforge-watch-worker</code> and <code>domain-dns-rdap-deliverability-auditor</code> closes both directions before new products go live.</li>
+<li><strong>Zero-PII anonymous client counting</strong>: Raw Cloudflare GraphQL request totals stay heavily inflated by crawlers and probes — our latest 7-day snapshot on <code>2026-12-30</code> shows <code>26,252</code> estimated requests across three live Workers versus <strong><code>61</code></strong> non-sampled <code>EdgeGuardDO</code> free tool calls (<code>~430x</code> noise). Adding a <code>seen_clients</code> SQLite table keyed by <code>(day, truncated SHA-256 hash)</code> gives exact <code>unique_free_clients</code> counts inside <code>/health?telemetry=1</code> without storing raw IPs or forcing users to register an email just to try a free sandbox.</li>
+</ul>
+<h2>Honest caveats</h2>
+<p>Code-level tests are not live traffic. <code>quantforge-watch-worker</code> passes <code>10/10</code> local unit tests against <code>node:sqlite</code>, including batching, Slack retry, 72-hour fail-closed grace, rate limits (<code>429</code>/<code>402</code>), and MCP dispatch — <strong>but</strong> it is still staged locally, awaiting live Polar.sh organization approval and real webhook delivery tests before accepting payments. We also have zero guarantee that fixing infrastructure reliability creates demand on its own.</p>
+<p>If you want to inspect the open-source local MCP server, n8n workflow templates (including the new preview monitor workflow <code>08_quantforge_watch_dns_rss_monitor.json</code>), or live endpoints:</p>
+<ul>
+<li><strong>Open-source MIT repo (local stdio MCP server &amp; 8 n8n workflows)</strong>: <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">github.com/quantforge-data/quantforge-mcp-hub</a></li>
+<li><strong>Cloud batch &amp; media actors</strong>: <a href="https://apify.com/quantforge_data" rel="noopener">apify.com/quantforge_data</a></li>
+<li><strong>Live telemetry &amp; engineering notes</strong>: <a href="https://quantforge-hub.quantforge-data.workers.dev/lab?utm_source=github_pages&amp;utm_campaign=art8_alarm_subrequests" rel="noopener">quantforge-hub.quantforge-data.workers.dev/lab</a></li>
+</ul>
+<hr>
+<p><em>Note: All metrics, code snippets, and free-tier quotas above come directly from official Cloudflare and Polar docs, our local unit tests, and live Worker logs. We use AI tools to help draft and organize these writeups, and verify the data and code ourselves.</em></p>
+    </article>
+    <footer class="site-foot">
+      <p><a href="./">← Back to all notes</a> · <a href="./feed.xml">RSS</a> · <a href="https://github.com/quantforge-data/quantforge-mcp-hub" rel="noopener">quantforge-mcp-hub</a></p>
+    </footer>
+  </main>
+</body>
+</html>

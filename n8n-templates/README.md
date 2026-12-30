@@ -1,6 +1,6 @@
-# QuantForge Data — n8n Workflow Templates (7 BYOK Workflows)
+# QuantForge Data — n8n Workflow Templates (8 BYOK Workflows)
 
-Seven importable n8n workflow JSON templates built with clean credential separation and explicit error handling:
+Eight importable n8n workflow JSON templates built with clean credential separation and explicit error handling:
 
 - **BYOK Credential Separation**: Zero hardcoded API keys, tokens, or live webhook URLs. External keys read from n8n environment variables (`$env.*`) or swappable n8n Credential nodes.
 - **Explicit Error Handling Branches**: Every external HTTP/MCP call uses `continueOnFail: true` followed by validation `IF` branching to dedicated error-notification paths.
@@ -19,6 +19,7 @@ Seven importable n8n workflow JSON templates built with clean credential separat
 | **07** | [`07_ecommerce_image_webp_exif_stripper.json`](./07_ecommerce_image_webp_exif_stripper.json) | Webhook | `quantforge_data/image-webp-resize-exif-optimizer` (Flat WebP/AVIF/`srcset` + GPS EXIF strip) | **$0.004 / image** (`$4 / 1,000 images`) | `$0.0038` / `$0.0034` / `$0.0032` |
 | **01** | [`01_rss_ai_digest_to_slack.json`](./01_rss_ai_digest_to_slack.json) | Daily (24h) | `rss-atom-ai-digest-reader` (Free sandbox: 1 feed/10 items; Apify batch: up to 500 items) | **$0.0015 / item** (`$1.50 / 1,000 items`) | `$1.425` / `$1.275` / `$1.20` |
 | **04** | [`04_domain_deliverability_and_seo_llms_audit.json`](./04_domain_deliverability_and_seo_llms_audit.json) | Weekly | `domain-dns-rdap-deliverability-auditor` (optional SEO compatibility node included) | **$0.003 / domain** (`$3 / 1,000 domains`) | `$2.85` / `$2.55` / `$2.40` |
+| **08** | [`08_quantforge_watch_dns_rss_monitor.json`](./08_quantforge_watch_dns_rss_monitor.json) | Manual / Cron | `quantforge-watch` *(staged for Polar review)* — Free `check-once` → Pro recurring watches + signed Slack/Discord/JSON alerts | **Free sandbox `$0` / Pro `$15/mo` flat** (up to 50 watches) | Flat monthly subscription |
 
 ### Additional Regulatory & CRM Templates
 

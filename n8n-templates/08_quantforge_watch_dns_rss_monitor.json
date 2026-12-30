@@ -1,0 +1,290 @@
+{
+  "name": "QuantForge 08: Stateful DNS & RSS Change Monitor (Free Sandbox -> Watch Pro)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Free Sandbox Test (`POST /v1/check-once`)**: Zero API key required. Runs a single stateless DNS (SPF/DMARC/MX/BIMI/DNSSEC) or RSS check (capped at 20 req/min, 60 req/day per client via SQLite `EdgeGuardDO`).\n2. **Pro Scheduled Alerts (`POST /v1/watches`)**: Set `POLAR_LICENSE_KEY` (Bearer token from Polar.sh `$15/mo` checkout) and optional `OPS_WEBHOOK_URL` / `ERROR_WEBHOOK_URL` in n8n Environment Variables.\n3. **Deployment Status**: `quantforge-watch.quantforge-data.workers.dev` is staged for post-Polar-review launch. While staged, point `WATCH_BASE_URL` at your own Wrangler dev/staging deployment or use the live free endpoints in Templates 01 and 04.",
+        "height": 340,
+        "width": 500,
+        "color": 4
+      },
+      "id": "note-setup-08",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Free vs Pro Pricing\n- **Free Sandbox (`/v1/check-once`)**: **$0.00/mo** — 1 manual check per call, zero persistence, zero outbound alerts. Passing `interval_sec` or `webhook_url` returns `HTTP 402`.\n- **QuantForge Watch Pro (`$15/mo` flat via Polar.sh)**: Up to **50 recurring watches** (`15m`, `1h`, or `6h` intervals), 90-day alert history, HMAC-SHA256 signed Slack/Discord/JSON webhook delivery with 3-attempt retry backoff, and MCP `tools/call` support.\n- **Zero PII**: Public DNS records and public RSS/Atom XML only; no raw client IPs stored in telemetry.",
+        "height": 340,
+        "width": 470,
+        "color": 6
+      },
+      "id": "note-cost-08",
+      "name": "Sticky Note — Cost & Upgrade Boundary",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [700, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Error & HTTP 402 Handling\n- External calls set `continueOnFail: true` so timeouts, `HTTP 402` upgrade prompts, and `HTTP 429` rate limits branch explicitly to **Notify Error / Upgrade Needed** instead of failing silently.",
+        "height": 200,
+        "width": 430,
+        "color": 3
+      },
+      "id": "note-error-08",
+      "name": "Sticky Note — Error Handling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1210, 20]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-08",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 460]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-base-url",
+              "name": "watch_base_url",
+              "value": "={{ $env.WATCH_BASE_URL || 'https://quantforge-watch.quantforge-data.workers.dev' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-kind",
+              "name": "kind",
+              "value": "dns",
+              "type": "string"
+            },
+            {
+              "id": "cfg-target",
+              "name": "target",
+              "value": "example.com",
+              "type": "string"
+            },
+            {
+              "id": "cfg-interval",
+              "name": "interval_sec",
+              "value": 3600,
+              "type": "number"
+            },
+            {
+              "id": "cfg-register-pro",
+              "name": "register_pro_watch",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-08",
+      "name": "Configure Target & Mode",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [420, 460]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-pro-mode",
+              "leftValue": "={{ $json.register_pro_watch }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-mode-08",
+      "name": "Register Pro Watch?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.watch_base_url + '/v1/check-once' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ kind: $json.kind, target: $json.target }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-free-check-08",
+      "name": "Free Sandbox Check-Once",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 560],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.watch_base_url + '/v1/watches' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.POLAR_LICENSE_KEY || '') }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ kind: $json.kind, target: $json.target, interval_sec: $json.interval_sec, webhook_url: $env.OPS_WEBHOOK_URL || undefined }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-pro-watch-08",
+      "name": "Register Recurring Pro Watch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 360],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-no-error",
+              "leftValue": "={{ Boolean($json.error) }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-ok-08",
+      "name": "API Call Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1220, 460]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok-status",
+              "name": "status",
+              "value": "ok",
+              "type": "string"
+            },
+            {
+              "id": "ok-result",
+              "name": "result",
+              "value": "={{ $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ok-08",
+      "name": "Healthy Snapshot Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1480, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL || $env.OPS_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'QuantForge Watch API error or HTTP 402 upgrade required: ' + JSON.stringify($json.error || $json) }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "http-error-08",
+      "name": "Notify Error / Upgrade Needed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1480, 560],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [{ "node": "Configure Target & Mode", "type": "main", "index": 0 }]
+      ]
+    },
+    "Configure Target & Mode": {
+      "main": [
+        [{ "node": "Register Pro Watch?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Register Pro Watch?": {
+      "main": [
+        [{ "node": "Register Recurring Pro Watch", "type": "main", "index": 0 }],
+        [{ "node": "Free Sandbox Check-Once", "type": "main", "index": 0 }]
+      ]
+    },
+    "Register Recurring Pro Watch": {
+      "main": [
+        [{ "node": "API Call Succeeded?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Free Sandbox Check-Once": {
+      "main": [
+        [{ "node": "API Call Succeeded?", "type": "main", "index": 0 }]
+      ]
+    },
+    "API Call Succeeded?": {
+      "main": [
+        [{ "node": "Healthy Snapshot Summary", "type": "main", "index": 0 }],
+        [{ "node": "Notify Error / Upgrade Needed", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "quantforge-public-template"
+  }
+}

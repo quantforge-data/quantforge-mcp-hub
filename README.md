@@ -6,11 +6,11 @@
 
 [![quantforge-data/quantforge-mcp-hub MCP server](https://glama.ai/mcp/servers/quantforge-data/quantforge-mcp-hub/badges/score.svg)](https://glama.ai/mcp/servers/quantforge-data/quantforge-mcp-hub)
 
-A **standalone, zero-dependency open-source local MCP server** (`bin/mcp-server.mjs`, MIT-licensed, runs 100% locally in Node.js 18+ or Docker without proxying to hosted servers), paired with **zero-auth Cloudflare Workers MCP sandboxes**, **7 BYOK n8n workflows**, and **cloud media/OCR Apify Actors**:
+A **standalone, zero-dependency open-source local MCP server** (`bin/mcp-server.mjs`, MIT-licensed, runs 100% locally in Node.js 18+ or Docker without proxying to hosted servers), paired with **zero-auth Cloudflare Workers MCP sandboxes**, **8 BYOK n8n workflows**, and **cloud media/OCR Apify Actors**:
 
 - **Standalone Local Open-Source MCP Server (`bin/mcp-server.mjs` & `Dockerfile`)**: Runs directly on your machine over stdio JSON-RPC 2.0 with **4 self-contained tools** (`audit_domain_dns_deliverability`, `dedupe_normalize_dataset`, `html_to_llm_markdown`, `rag_chunk_and_redact_pii`), zero external npm packages, and zero calls to QuantForge hosted infrastructure.
 - **Recurring Automation & Cloud Media Actors (Apify Store, Pay-Per-Event)**: Scheduled stateful RSS/Atom delta watcher + Slack/Discord/JSON alerts (`$0` item charge when 0 new items), LGPL FFmpeg video/audio processing (`$0.05/op`), flat-rate Pillow WebP/AVIF resizing + `srcset` (`$0.004/image`), and self-contained Apify-pipeline PDF/OCR extraction (`pypdfium2` + local Tesseract `--psm 3` + deskew, zero charge on blank/unreadable pages).
-- **Optional Remote MCP Sandboxes & `npx` Bridge**: Streamable HTTP MCP (`protocolVersion: "2025-03-26"`) endpoints for editor testing, 7 MIT BYOK n8n workflows, and reproducible benchmarks.
+- **Optional Remote MCP Sandboxes & `npx` Bridge**: Streamable HTTP MCP (`protocolVersion: "2025-03-26"`) endpoints for editor testing, 8 MIT BYOK n8n workflows (7 live + 1 preview monitor template), and reproducible benchmarks.
 
 ```bash
 # Run the standalone local MCP server directly (stdio JSON-RPC 2.0, zero external dependencies):
@@ -139,9 +139,9 @@ Every QuantForge Data remote MCP server is listed on [Glama MCP Connectors](http
 
 ---
 
-## 4. Code Examples & 7 n8n Workflow Templates
+## 4. Code Examples & 8 n8n Workflow Templates
 
-- **n8n Templates (7 BYOK JSONs)**: [`n8n-templates/README.md`](./n8n-templates/README.md) — Importable workflows for **FFmpeg Cloud Media**, **Scanned PDF + Auto Tesseract OCR**, **Batch Image WebP + EXIF Stripper**, **Daily RSS AI Digest**, **Domain DNS Deliverability Audit**, **SEC Form D Leads**, and **OpenFDA / Federal Register Compliance Monitor**.
+- **n8n Templates (8 BYOK JSONs — 7 live + 1 preview monitor)**: [`n8n-templates/README.md`](./n8n-templates/README.md) — Importable workflows for **FFmpeg Cloud Media**, **Scanned PDF + Auto Tesseract OCR**, **Batch Image WebP + EXIF Stripper**, **Daily RSS AI Digest**, **Domain DNS Deliverability Audit**, **SEC Form D Leads**, **OpenFDA / Federal Register Compliance Monitor**, and **QuantForge Watch DNS/RSS Preview Monitor**.
 - **Shell / `curl`**: [`examples/curl/quickstart.sh`](./examples/curl/quickstart.sh)
 - **Python 3**: [`examples/python/run_apify_and_mcp.py`](./examples/python/run_apify_and_mcp.py)
 - **Node.js 18+ ESM**: [`examples/node/call_mcp_tools.mjs`](./examples/node/call_mcp_tools.mjs)
